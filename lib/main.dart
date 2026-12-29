@@ -14,18 +14,9 @@ import 'pages/onboarding_page.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
+import 'utils/route_observer.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-
-/// Point d'entrée Dart headless déclenché par `BootReceiver` (Android) au
-/// redémarrage du téléphone, pour reprogrammer les notifications de nafilas
-/// si une date de Ramadan est enregistrée.
-@pragma('vm:entry-point')
-void rescheduleReminders() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.init();
-  await NotificationService.rescheduleFromStorage();
-}
 
 void main() {
   runZonedGuarded(
@@ -54,14 +45,22 @@ Future<void> _initBackgroundServices() async {
   }
 
   await NotificationService.init();
-  NotificationService.onNotificationTap = (nightIndex) {
-    navigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (_) => NafilaDetailPage(index: nightIndex)),
-    );
-  };
-  // Couvre le cas d'un redémarrage du téléphone : à chaque ouverture de
-  // l'app, on reprogramme les notifications restantes si besoin.
+  NotificationService.onNotificationTap = _openNafila;
+
+  // App fermée : le tap sur la notification l'a lancée, sans passer par
+  // onNotificationTap.
+  final launchIndex = await NotificationService.getLaunchNightIndex();
+  if (launchIndex != null) _openNafila(launchIndex);
+
+  // À chaque ouverture de l'app, on reprogramme les notifications restantes
+  // si besoin.
   unawaited(NotificationService.rescheduleFromStorage());
+}
+
+void _openNafila(int nightIndex) {
+  navigatorKey.currentState?.push(
+    MaterialPageRoute(builder: (_) => NafilaDetailPage(index: nightIndex)),
+  );
 }
 
 class MuslimBookApp extends StatelessWidget {
@@ -76,6 +75,7 @@ class MuslimBookApp extends StatelessWidget {
       ],
       child: MaterialApp(
         navigatorKey: navigatorKey,
+        navigatorObservers: [routeObserver],
         title: 'Khouratoul Ayni',
         theme: AppTheme.theme,
         home: FutureBuilder<bool>(

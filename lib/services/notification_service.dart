@@ -15,6 +15,7 @@ class NotificationService {
   static const _channelId = 'ramadan_nafilas';
   static const _channelName = 'Nafilas de Ramadan';
   static const _idBase = 2000;
+  static const _testId = 1999;
   static const _hour = 20;
   static const _minute = 0;
 
@@ -52,7 +53,7 @@ class NotificationService {
     await _plugin.initialize(
       initSettings,
       onDidReceiveNotificationResponse: (response) {
-        final index = int.tryParse(response.payload ?? '');
+        final index = _nightIndexFrom(response.payload);
         if (index != null) {
           onNotificationTap?.call(index);
         }
@@ -60,6 +61,53 @@ class NotificationService {
     );
 
     _initialized = true;
+  }
+
+  /// Nuit de la notification qui a lancé l'app alors qu'elle était fermée,
+  /// ou null si l'app a été ouverte normalement.
+  static Future<int?> getLaunchNightIndex() async {
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) return null;
+    return _nightIndexFrom(details.notificationResponse?.payload);
+  }
+
+  static int? _nightIndexFrom(String? payload) {
+    final index = int.tryParse(payload ?? '');
+    if (index == null || index < 0 || index >= nafilaList.length) return null;
+    return index;
+  }
+
+  /// Programme un rappel de test (nuit 1) dans une minute, par le même
+  /// mécanisme que les vrais rappels. Bouton visible en mode debug seulement.
+  static Future<void> scheduleTest() async {
+    await requestPermission();
+    await _schedule(
+      _testId,
+      0,
+      DateTime.now().add(const Duration(minutes: 1)),
+    );
+  }
+
+  static Future<void> _schedule(int id, int nightIndex, DateTime fireDate) {
+    return _plugin.zonedSchedule(
+      id,
+      nafilaList[nightIndex]['night'],
+      'Nafila du soir : touchez pour lire',
+      tz.TZDateTime.from(fireDate, tz.local),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      payload: '$nightIndex',
+    );
   }
 
   static Future<void> requestPermission() async {
@@ -103,28 +151,8 @@ class NotificationService {
 
       if (fireDate.isBefore(now)) continue;
 
-      final nafila = nafilaList[i];
-
       try {
-        await _plugin.zonedSchedule(
-          _idBase + i,
-          nafila['night'],
-          'Nafila du soir : touchez pour lire',
-          tz.TZDateTime.from(fireDate, tz.local),
-          const NotificationDetails(
-            android: AndroidNotificationDetails(
-              _channelId,
-              _channelName,
-              importance: Importance.high,
-              priority: Priority.high,
-            ),
-            iOS: DarwinNotificationDetails(),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          payload: '$i',
-        );
+        await _schedule(_idBase + i, i, fireDate);
         scheduledCount++;
         nextFireDate ??= fireDate;
       } catch (e) {
@@ -144,8 +172,8 @@ class NotificationService {
     }
   }
 
-  /// À appeler au démarrage de l'app (et au boot via [rescheduleReminders]
-  /// dans main.dart) : si une date de Ramadan est enregistrée et que des
+  /// À appeler au démarrage de l'app (au redémarrage du téléphone, c'est le
+  /// plugin qui reprogramme, voir AndroidManifest.xml) : si une date de Ramadan est enregistrée et que des
   /// nuits restent à venir, reprogramme les notifications.
   static Future<void> rescheduleFromStorage() async {
     final startDate = await StorageService.getRamadanStartDate();

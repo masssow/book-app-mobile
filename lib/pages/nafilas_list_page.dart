@@ -1,6 +1,7 @@
 // File: lib/pages/nafilas_list_page.dart
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -140,6 +141,14 @@ class _NafilasListPageState extends State<NafilasListPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tr(isSpanish, 'nafilas_page_title', 'Nafilas Ramadan')),
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.notifications_active_outlined),
+              tooltip: 'Test : rappel dans 1 minute',
+              onPressed: NotificationService.scheduleTest,
+            ),
+        ],
       ),
       body: Column(
         children: [
