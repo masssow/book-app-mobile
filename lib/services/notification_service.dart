@@ -43,7 +43,7 @@ class NotificationService {
       log('NotificationService: échec de résolution du fuseau horaire, repli sur UTC : $e');
     }
 
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('ic_notification');
     const iosInit = DarwinInitializationSettings();
     const initSettings = InitializationSettings(
       android: androidInit,
