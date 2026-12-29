@@ -14,6 +14,7 @@ import '../data/invocations_es.dart';
 import '../l10n/ui_strings_es.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/html_text.dart';
 import '../widgets/invocation_card.dart';
 import '../widgets/practice_illustration.dart';
 
@@ -364,18 +365,23 @@ class _ReaderPageState extends State<ReaderPage> {
                                   return const SizedBox.shrink();
                                 }
 
+                                // rawText reste la base des identifiants
+                                // déjà enregistrés dans Ma Pratique.
+                                final displayText = htmlFragmentToText(
+                                  context.element!.innerHtml,
+                                );
                                 final group = _groupFor(rawText);
                                 final id = group != null
                                     ? '${widget.file}-group-${group.title.hashCode}'
                                     : _invocationId(context.attributes['id'], rawText);
-                                final saveText = group?.text ?? rawText;
+                                final saveText = group?.text ?? displayText;
                                 final saveHtml =
                                     group == null ? context.element?.innerHtml.trim() : null;
 
                                 return GestureDetector(
                                   onTap: () => _showLearningDialog(id, saveText, saveHtml, group?.title),
                                   child: Text(
-                                    rawText,
+                                    displayText,
                                     style: TextStyle(
                                       color: AppTheme.gold,
                                       fontWeight: FontWeight.bold,
@@ -407,7 +413,9 @@ class _ReaderPageState extends State<ReaderPage> {
 
                                 if (isRouge) {
                                   return Text(
-                                    rawText,
+                                    htmlFragmentToText(
+                                      context.element!.innerHtml,
+                                    ),
                                     style: TextStyle(
                                       color: Colors.red.shade900,
                                       fontWeight: FontWeight.bold,
@@ -416,11 +424,16 @@ class _ReaderPageState extends State<ReaderPage> {
                                   );
                                 }
 
+                                // rawText reste la base des identifiants
+                                // déjà enregistrés dans Ma Pratique.
+                                final displayText = htmlFragmentToText(
+                                  context.element!.innerHtml,
+                                );
                                 final group = _groupFor(rawText);
                                 final id = group != null
                                     ? '${widget.file}-group-${group.title.hashCode}'
                                     : _invocationId(null, rawText);
-                                final saveText = group?.text ?? rawText;
+                                final saveText = group?.text ?? displayText;
                                 // outerHtml (pas innerHtml) : préserve la
                                 // balise <b>/<b class="rouge"> elle-même,
                                 // nécessaire pour que Ma Pratique applique le
@@ -434,7 +447,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                 return GestureDetector(
                                   onTap: () => _showLearningDialog(id, saveText, saveHtml, group?.title),
                                   child: Text(
-                                    rawText,
+                                    displayText,
                                     style: TextStyle(
                                       color: AppTheme.gold,
                                       fontWeight: FontWeight.bold,

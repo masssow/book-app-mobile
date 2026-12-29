@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/route_observer.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
 import '../data/chapters_es.dart';
@@ -22,7 +23,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with RouteAware {
   String? lastFile;
   String? lastTitle;
   int? lastIndex;
@@ -32,6 +33,22 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _loadLastRead();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) routeObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() => _loadLastRead();
 
   Future<void> _loadLastRead() async {
     final lastRead = await StorageService.getLastRead();

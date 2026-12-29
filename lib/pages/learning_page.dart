@@ -37,7 +37,7 @@ class LearningPage extends StatelessWidget {
                     isSpanish,
                     'learning_empty',
                     'Aucune invocation ajoutée pour le moment.\n'
-                    'Touchez un passage en doré dans un chapitre pour l\'ajouter ici.',
+                        'Touchez un passage en doré dans un chapitre pour l\'ajouter ici.',
                   ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: AppTheme.textSecondary),
@@ -124,12 +124,13 @@ class _LearningTileState extends State<_LearningTile> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ReaderPage(
-          file: sourceFile,
-          title: chapters[index]['title']!,
-          chapters: chapters,
-          index: index,
-        ),
+        builder:
+            (_) => ReaderPage(
+              file: sourceFile,
+              title: chapters[index]['title']!,
+              chapters: chapters,
+              index: index,
+            ),
       ),
     );
   }
@@ -163,14 +164,14 @@ class _LearningTileState extends State<_LearningTile> {
                 children: [
                   isLong && !_expanded
                       ? ClipRect(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 90),
-                            child: Align(
-                              alignment: Alignment.topLeft,
-                              child: _InvocationText(item: item),
-                            ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 90),
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: _InvocationText(item: item),
                           ),
-                        )
+                        ),
+                      )
                       : _InvocationText(item: item),
                   if (isLong)
                     Padding(
@@ -189,7 +190,10 @@ class _LearningTileState extends State<_LearningTile> {
                       ),
                     ),
                   const SizedBox(height: 10),
-                  Row(
+                  // Wrap : les boutons passent à la ligne sur petit écran.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         isSpanish
@@ -197,61 +201,68 @@ class _LearningTileState extends State<_LearningTile> {
                             : 'Récitations : ${item.count}',
                         style: const TextStyle(color: AppTheme.textSecondary),
                       ),
-                      const Spacer(),
-                      if (item.sourceFile != null)
-                        IconButton(
-                          constraints: const BoxConstraints(
-                            minWidth: 44,
-                            minHeight: 44,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (item.sourceFile != null)
+                            IconButton(
+                              constraints: const BoxConstraints(
+                                minWidth: 44,
+                                minHeight: 44,
+                              ),
+                              icon: const Icon(
+                                Icons.menu_book_rounded,
+                                color: AppTheme.gold,
+                              ),
+                              onPressed: () => _openSourceChapter(context),
+                              tooltip:
+                                  isSpanish
+                                      ? 'Abrir el capítulo'
+                                      : 'Ouvrir le chapitre',
+                            ),
+                          IconButton(
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            icon: const Icon(
+                              Icons.add_circle_outline,
+                              color: AppTheme.gold,
+                            ),
+                            onPressed: () => controller.incrementCount(id),
+                            tooltip:
+                                isSpanish
+                                    ? 'Añadir una recitación'
+                                    : 'Ajouter une récitation',
                           ),
-                          icon: const Icon(
-                            Icons.menu_book_rounded,
-                            color: AppTheme.gold,
+                          IconButton(
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            icon: const Icon(
+                              Icons.refresh,
+                              color: AppTheme.textSecondary,
+                            ),
+                            onPressed: () => controller.resetCount(id),
+                            tooltip:
+                                isSpanish
+                                    ? 'Reiniciar el contador'
+                                    : 'Réinitialiser le compteur',
                           ),
-                          onPressed: () => _openSourceChapter(context),
-                          tooltip: isSpanish
-                              ? 'Abrir el capítulo'
-                              : 'Ouvrir le chapitre',
-                        ),
-                      IconButton(
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
-                        icon: const Icon(
-                          Icons.add_circle_outline,
-                          color: AppTheme.gold,
-                        ),
-                        onPressed: () => controller.incrementCount(id),
-                        tooltip: isSpanish
-                            ? 'Añadir una recitación'
-                            : 'Ajouter une récitation',
-                      ),
-                      IconButton(
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
-                        icon: const Icon(
-                          Icons.refresh,
-                          color: AppTheme.textSecondary,
-                        ),
-                        onPressed: () => controller.resetCount(id),
-                        tooltip: isSpanish
-                            ? 'Reiniciar el contador'
-                            : 'Réinitialiser le compteur',
-                      ),
-                      IconButton(
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: AppTheme.textSecondary,
-                        ),
-                        onPressed: () => controller.removeInvocation(id),
-                        tooltip: isSpanish ? 'Quitar' : 'Retirer',
+                          IconButton(
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: AppTheme.textSecondary,
+                            ),
+                            onPressed: () => controller.removeInvocation(id),
+                            tooltip: isSpanish ? 'Quitar' : 'Retirer',
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -286,7 +297,10 @@ class _InvocationText extends StatelessWidget {
     if (html == null || html.isEmpty) {
       return HighlightedText(
         text: item.text,
-        baseStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        baseStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
         strikethrough: item.learned,
       );
     }
@@ -301,10 +315,7 @@ class _InvocationText extends StatelessWidget {
           fontWeight: FontWeight.w600,
           textDecoration: item.learned ? TextDecoration.lineThrough : null,
         ),
-        "b": Style(
-          color: AppTheme.gold,
-          fontWeight: FontWeight.bold,
-        ),
+        "b": Style(color: AppTheme.gold, fontWeight: FontWeight.bold),
         "b.rouge": Style(
           color: Colors.red.shade900,
           fontWeight: FontWeight.bold,

@@ -7,6 +7,7 @@ import '../l10n/ui_strings_es.dart';
 import '../reader/reader_page.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/route_observer.dart';
 
 class ChapterListPage extends StatefulWidget {
   const ChapterListPage({super.key});
@@ -15,7 +16,7 @@ class ChapterListPage extends StatefulWidget {
   State<ChapterListPage> createState() => _ChapterListPageState();
 }
 
-class _ChapterListPageState extends State<ChapterListPage> {
+class _ChapterListPageState extends State<ChapterListPage> with RouteAware {
   Set<int> readChapters = {};
 
   @override
@@ -23,6 +24,22 @@ class _ChapterListPageState extends State<ChapterListPage> {
     super.initState();
     _loadReadChapters();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) routeObserver.subscribe(this, route);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() => _loadReadChapters();
 
   Future<void> _loadReadChapters() async {
     final read = await StorageService.getReadChapters();
@@ -61,8 +78,8 @@ class _ChapterListPageState extends State<ChapterListPage> {
               Icons.arrow_forward_ios,
               color: Color.fromRGBO(185, 151, 91, 1),
             ),
-            onTap: () async {
-              await Navigator.push(
+            onTap: () {
+              Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder:
@@ -74,7 +91,6 @@ class _ChapterListPageState extends State<ChapterListPage> {
                       ),
                 ),
               );
-              _loadReadChapters();
             },
           );
         },

@@ -1,5 +1,6 @@
 // File: lib/pages/nafila_detail_page.dart
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -26,12 +27,15 @@ class NafilaDetailPage extends StatefulWidget {
 }
 
 class _NafilaDetailPageState extends State<NafilaDetailPage> {
+  static const _viewportFraction = 0.82;
+  static const _cardGap = 8.0;
+
   late final List<GlobalKey> _cardKeys = List.generate(
     NafilaCardWidget.templateCount,
     (_) => GlobalKey(),
   );
   late final PageController _pageController = PageController(
-    viewportFraction: 0.72,
+    viewportFraction: _viewportFraction,
   );
   int _currentPage = 0;
   bool _sharing = false;
@@ -61,35 +65,57 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
             const SizedBox(height: 32),
             Text(
               tr(isSpanish, 'nafila_detail_share_title', 'Partager ce nafila'),
-              style: const TextStyle(color: AppTheme.darkGold, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: AppTheme.darkGold,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 20),
-            SizedBox(
-              height: NafilaCardWidget.cardHeight + 16,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: NafilaCardWidget.templateCount,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (context, i) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: GestureDetector(
-                        onTap: () => _openCardPreview(i, nafila, isSpanish),
-                        child: RepaintBoundary(
-                          key: _cardKeys[i],
-                          child: NafilaCardWidget(
-                            night: nafila['night']!,
-                            text: nafila['text']!,
-                            templateIndex: i,
-                            isSpanish: isSpanish,
+            // La carte garde toujours sa taille réelle (320x427) et n'est que
+            // réduite à l'écran : l'image partagée est identique sur tous
+            // les téléphones.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cardWidth = min(
+                  constraints.maxWidth * _viewportFraction - 2 * _cardGap,
+                  NafilaCardWidget.cardWidth,
+                );
+                return SizedBox(
+                  height:
+                      cardWidth *
+                      NafilaCardWidget.cardHeight /
+                      NafilaCardWidget.cardWidth,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: NafilaCardWidget.templateCount,
+                    onPageChanged: (i) => setState(() => _currentPage = i),
+                    itemBuilder: (context, i) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _cardGap,
+                          ),
+                          child: GestureDetector(
+                            onTap: () => _openCardPreview(i, nafila, isSpanish),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: RepaintBoundary(
+                                key: _cardKeys[i],
+                                child: NafilaCardWidget(
+                                  night: nafila['night']!,
+                                  text: nafila['text']!,
+                                  templateIndex: i,
+                                  isSpanish: isSpanish,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
             Row(
@@ -103,7 +129,10 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
                   height: selected ? 10 : 7,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? AppTheme.gold : AppTheme.darkGold.withValues(alpha: 0.4),
+                    color:
+                        selected
+                            ? AppTheme.gold
+                            : AppTheme.darkGold.withValues(alpha: 0.4),
                   ),
                 );
               }),
@@ -115,7 +144,9 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
               label: Text(
                 _sharing
                     ? (isSpanish ? 'Generando...' : 'Génération...')
-                    : (isSpanish ? 'Compartir esta tarjeta' : 'Partager cette carte'),
+                    : (isSpanish
+                        ? 'Compartir esta tarjeta'
+                        : 'Partager cette carte'),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.gold,
@@ -130,11 +161,7 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
     );
   }
 
-  void _openCardPreview(
-    int index,
-    Map<String, String> nafila,
-    bool isSpanish,
-  ) {
+  void _openCardPreview(int index, Map<String, String> nafila, bool isSpanish) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -144,16 +171,17 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Transform.scale(
-                scale: 1.35,
-                child: NafilaCardWidget(
-                  night: nafila['night']!,
-                  text: nafila['text']!,
-                  templateIndex: index,
-                  isSpanish: isSpanish,
+              Flexible(
+                child: FittedBox(
+                  child: NafilaCardWidget(
+                    night: nafila['night']!,
+                    text: nafila['text']!,
+                    templateIndex: index,
+                    isSpanish: isSpanish,
+                  ),
                 ),
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed:
                     _sharing
@@ -168,7 +196,9 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
                 label: Text(
                   _sharing
                       ? (isSpanish ? 'Generando...' : 'Génération...')
-                      : (isSpanish ? 'Compartir esta tarjeta' : 'Partager cette carte'),
+                      : (isSpanish
+                          ? 'Compartir esta tarjeta'
+                          : 'Partager cette carte'),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.gold,
@@ -201,9 +231,9 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
       await Share.shareXFiles([XFile(file.path)], text: 'Khouratoul Ayni');
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur lors du partage : $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Erreur lors du partage : $e')));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
