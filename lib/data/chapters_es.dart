@@ -1,0 +1,50 @@
+/// Version espagnole de lib/data/chapters.dart. 'file' et 'illustration'
+/// restent identiques (ils pointent vers assets/chapters_es/ et
+/// assets/illustrations/, communs aux deux langues) ; seul 'title' est traduit.
+final List<Map<String, String>> chapterListEs = [
+  {'title': 'Nota del autor', 'file': '0.noteAuteur'},
+  {'title': 'Prólogo', 'file': '1.preface'},
+  {'title': 'Bismilahi Rahmani Rahimi', 'file': '2.bismilahi'},
+  {'title': 'Mouhammadoune Rassoul loulahi', 'file': '3.leProphete'},
+  {'title': 'La purificación', 'file': '4.purification'},
+  {
+    'title': 'Las abluciones',
+    'file': '5.ablutions',
+    'illustration': 'assets/illustrations/5.ablutions.png',
+  },
+  {'title': 'El tayamum (tiim) – ablución con arena', 'file': '6.tayoum'},
+  {'title': 'Las impurezas', 'file': '7.souillures'},
+  {'title': 'La menstruación', 'file': '8.menstrues'},
+  {'title': 'Los loquios', 'file': '9.lochies'},
+  {'title': 'La oración', 'file': '10.priere'},
+  {'title': 'El nodd – llamado a la oración', 'file': '11.nodd'},
+  {'title': 'La oración ritual', 'file': '12.priereRituelle'},
+  {'title': 'Las cinco oraciones obligatorias', 'file': '13.cinqPrieres'},
+  {'title': 'La oración del viernes', 'file': '14.priereVendredi'},
+  {'title': 'Nuestra llegada – oración en curso', 'file': '15.acquitterRakkas'},
+  {
+    'title': 'Las oraciones obligatorias no realizadas',
+    'file': '16.prieresNonEffectuees',
+  },
+  {'title': 'Las oraciones supererogatorias', 'file': '17.prieresSurerogatoires'},
+  {'title': 'El moribundo', 'file': '18.maladeMourant'},
+  {'title': 'El difunto', 'file': '19.leMort'},
+  {'title': 'El zakat, una obligación divina', 'file': '20.zakat'},
+  {
+    'title': 'El zakat de la ruptura del ayuno – una obligación',
+    'file': '21.zakatRuptureJeune',
+  },
+  {'title': 'Los meses de Ramadán', 'file': '22.moisRamadan'},
+  {'title': 'La peregrinación a La Meca', 'file': '23.pelerinage'},
+  {'title': 'El matrimonio', 'file': '24.mariage'},
+  {'title': 'El divorcio', 'file': '25.divorce'},
+  {'title': 'Productos cuyo crédito está prohibido', 'file': '26.credit'},
+  {'title': 'Sobre el acto de degollar', 'file': '27.egorger'},
+  {'title': 'De la circuncisión', 'file': '28.circoncision'},
+  {'title': 'Consejos prácticos', 'file': '29.conseilPractiques'},
+  {'title': 'Los nafilas del mes de Ramadán', 'file': '30.nafilasRamadan'},
+  {
+    'title': 'Algunas invocaciones y suras – sus beneficios',
+    'file': '31.invocations',
+  },
+];

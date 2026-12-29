@@ -1,0 +1,200 @@
+// File: lib/widgets/invocation_card.dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../controllers/learning_controller.dart';
+import '../controllers/locale_controller.dart';
+import '../data/invocations.dart';
+import '../l10n/ui_strings_es.dart';
+import '../theme/app_theme.dart';
+import 'highlighted_text.dart';
+
+/// Carte affichant une invocation (titre + texte surligné) avec un bouton
+/// dédié pour l'ajouter à "Ma Pratique". Si l'entrée a des enfants
+/// (ex. "Lecture du Coran" regroupant les du'as de prosternation par
+/// sourate), ils sont affichés en dessous, repliables.
+class InvocationCard extends StatefulWidget {
+  final String idPrefix;
+  final InvocationEntry entry;
+
+  const InvocationCard({super.key, required this.idPrefix, required this.entry});
+
+  @override
+  State<InvocationCard> createState() => _InvocationCardState();
+}
+
+class _InvocationCardState extends State<InvocationCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSpanish = context.watch<LocaleController>().isSpanish;
+    final entry = widget.entry;
+    final hasChildren = entry.children.isNotEmpty;
+    final id = '${widget.idPrefix}-0';
+    final isSalawat = entry.category == 'salawat';
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border:
+            isSalawat
+                ? Border(
+                  left: BorderSide(color: AppTheme.accentGreenLight, width: 3),
+                )
+                : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _InvocationTile(
+              id: id,
+              title: entry.title,
+              text: entry.text,
+              isSalawat: isSalawat,
+              isSpanish: isSpanish,
+            ),
+            if (hasChildren) ...[
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Row(
+                  children: [
+                    Icon(
+                      _expanded ? Icons.expand_less : Icons.expand_more,
+                      color: AppTheme.darkGold,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isSpanish
+                          ? (_expanded
+                              ? 'Ocultar las ${entry.children.length} invocaciones'
+                              : 'Ver las ${entry.children.length} invocaciones')
+                          : (_expanded
+                              ? 'Masquer les ${entry.children.length} invocations'
+                              : 'Voir les ${entry.children.length} invocations'),
+                      style: const TextStyle(
+                        color: AppTheme.darkGold,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_expanded)
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, top: 8),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < entry.children.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border(
+                              left: BorderSide(color: AppTheme.darkGold.withValues(alpha: 0.4), width: 2),
+                            ),
+                          ),
+                          padding: const EdgeInsets.only(left: 10),
+                          child: _InvocationTile(
+                            id: '${widget.idPrefix}-${i + 1}',
+                            title: entry.children[i].title,
+                            text: entry.children[i].text,
+                            isSpanish: isSpanish,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InvocationTile extends StatelessWidget {
+  final String id;
+  final String title;
+  final String text;
+  final bool isSalawat;
+  final bool isSpanish;
+
+  const _InvocationTile({
+    required this.id,
+    required this.title,
+    required this.text,
+    this.isSalawat = false,
+    this.isSpanish = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<LearningController>(
+      builder: (context, controller, _) {
+        final tracked = controller.isTracked(id);
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (isSalawat) ...[
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: AppTheme.accentGreenLight,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            color: AppTheme.gold,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  HighlightedText(text: text),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              icon: Icon(
+                tracked ? Icons.bookmark : Icons.bookmark_add_outlined,
+                color: tracked ? AppTheme.gold : AppTheme.textSecondary,
+              ),
+              tooltip: tr(
+                isSpanish,
+                tracked ? 'invocation_already_tracked' : 'invocation_add_tracked',
+                tracked ? 'Déjà dans Ma Pratique' : 'Ajouter à Ma Pratique',
+              ),
+              onPressed: tracked
+                  ? null
+                  : () => controller.addInvocation(
+                        id,
+                        text,
+                        sourceFile: '31.invocations',
+                      ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

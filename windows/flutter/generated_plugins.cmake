@@ -3,7 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  syncfusion_pdfviewer_windows
+  firebase_core
+  flutter_timezone
+  share_plus
   url_launcher_windows
 )
 

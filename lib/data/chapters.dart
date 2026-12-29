@@ -1,10 +1,17 @@
+/// Champ optionnel 'illustration' : chemin vers assets/illustrations/xxx.png.
+/// Absent tant que le contenu visuel n'est pas fourni ; PracticeIllustration
+/// n'affiche rien si le fichier n'existe pas encore.
 final List<Map<String, String>> chapterList = [
   {'title': 'Note de l\'auteur', 'file': '0.noteAuteur'},
   {'title': 'Préface', 'file': '1.preface'},
   {'title': 'Bismilahi Rahmani Rahimi', 'file': '2.bismilahi'},
   {'title': 'Mouhammadoune Rassoul loulahi', 'file': '3.leProphete'},
   {'title': 'La purification', 'file': '4.purification'},
-  {'title': 'Les ablutions', 'file': '5.ablutions'},
+  {
+    'title': 'Les ablutions',
+    'file': '5.ablutions',
+    'illustration': 'assets/illustrations/5.ablutions.png',
+  },
   {'title': 'Le tayoum (tiim) – lustration pulvérale', 'file': '6.tayoum'},
   {'title': 'Les souillures', 'file': '7.souillures'},
   {'title': 'Les menstrues', 'file': '8.menstrues'},

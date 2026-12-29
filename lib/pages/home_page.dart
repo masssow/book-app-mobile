@@ -1,11 +1,17 @@
 // File: lib/pages/home_page.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
+import '../data/chapters_es.dart';
+import '../l10n/ui_strings_es.dart';
 import 'chapter_list_page.dart';
+import 'learning_page.dart';
+import 'nafilas_list_page.dart';
 import 'about_page.dart' as about;
 import 'contact_page.dart' as contact;
 
@@ -41,15 +47,38 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.watch<LocaleController>();
+    final isSpanish = locale.isSpanish;
+    final chapters = isSpanish ? chapterListEs : chapterList;
+
     return Scaffold(
-      drawer: _buildDrawer(context),
-      appBar: AppBar(title: const Text('Mon Livre')),
+      drawer: _buildDrawer(context, isSpanish, chapters),
+      appBar: AppBar(
+        title: Text(tr(isSpanish, 'home_title', 'Mon Livre')),
+        // Sélecteur de langue espagnol masqué : contenu pas encore relu par
+        // le traducteur. La logique LocaleController reste en place,
+        // `locale` par défaut sur 'fr' pour tous les utilisateurs.
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
           Opacity(
-            opacity: 0.2,
+            opacity: 0.35,
             child: Image.asset('assets/images/bg_home.jpg', fit: BoxFit.cover),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.fromRGBO(13, 31, 28, 0.55),
+                  Color.fromRGBO(13, 31, 28, 0.85),
+                  AppTheme.background,
+                ],
+                stops: [0.0, 0.6, 1.0],
+              ),
+            ),
           ),
           SafeArea(
             child: Padding(
@@ -63,8 +92,8 @@ class _HomePageState extends State<HomePage> {
                       // -0.2 = légèrement au-dessus du centre
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Text(
+                        children: [
+                          const Text(
                             'KHOURATOUL AYNI',
                             style: TextStyle(
                               color: AppTheme.gold,
@@ -73,31 +102,39 @@ class _HomePageState extends State<HomePage> {
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            'Conseil à un ami',
-                            style: TextStyle(
+                            tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 20,
                               fontStyle: FontStyle.italic,
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Text(
-                            'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke (1918 - 1991).',
-                            style: TextStyle(
+                            tr(
+                              isSpanish,
+                              'home_treatise_line',
+                              'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke (1918 - 1991).',
+                            ),
+                            style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 15,
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: 12),
+                          const SizedBox(height: 12),
                           Text(
-                            'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
-                            style: TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12,
+                            tr(
+                              isSpanish,
+                              'home_translation_credit',
+                              'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -123,7 +160,7 @@ class _HomePageState extends State<HomePage> {
                                 (_) => ReaderPage(
                                   file: lastFile!,
                                   title: lastTitle!,
-                                  chapters: chapterList,
+                                  chapters: chapters,
                                   index: lastIndex!,
                                 ),
                           ),
@@ -141,11 +178,12 @@ class _HomePageState extends State<HomePage> {
                       (lastFile != null &&
                               lastTitle != null &&
                               lastIndex != null)
-                          ? 'Continuer la lecture'
-                          : 'Commencer la lecture',
+                          ? tr(isSpanish, 'home_continue_reading', 'Continuer la lecture')
+                          : tr(isSpanish, 'home_start_reading', 'Commencer la lecture'),
                       style: const TextStyle(color: Colors.black),
                     ),
                   ),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -155,9 +193,13 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildDrawer(BuildContext context) {
+  Widget _buildDrawer(
+    BuildContext context,
+    bool isSpanish,
+    List<Map<String, String>> chapters,
+  ) {
     return Drawer(
-      backgroundColor: Colors.white.withValues(alpha: 0.94),
+      backgroundColor: AppTheme.drawerBackground,
       child: Column(
         children: [
           Align(
@@ -167,13 +209,13 @@ class _HomePageState extends State<HomePage> {
               onPressed: () => Navigator.pop(context),
             ),
           ),
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.transparent),
+          DrawerHeader(
+            decoration: const BoxDecoration(color: Colors.transparent),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Menu',
-                style: TextStyle(
+                tr(isSpanish, 'menu', 'Menu'),
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkGold,
@@ -185,63 +227,92 @@ class _HomePageState extends State<HomePage> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                ExpansionTile(
-                  leading: const Icon(
-                    Icons.auto_stories_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  title: const Text(
-                    'Chapitres',
-                    style: TextStyle(
-                      color: AppTheme.darkGold,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  iconColor: AppTheme.darkGold,
-                  collapsedIconColor: AppTheme.darkGold,
-                  children:
-                      chapterList.asMap().entries.map((entry) {
-                        final i = entry.key;
-                        final chapter = entry.value;
-
-                        return ListTile(
-                          dense: true,
-                          leading: const Icon(
-                            Icons.bookmark_border_rounded,
-                            color: AppTheme.darkGold,
-                            size: 20,
-                          ),
-                          title: Text(
-                            chapter['title']!,
-                            style: const TextStyle(color: AppTheme.darkGold),
-                          ),
-                          onTap: () {
-                            Navigator.pop(context);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder:
-                                    (_) => ReaderPage(
-                                      file: chapter['file']!,
-                                      title: chapter['title']!,
-                                      chapters: chapterList,
-                                      index: i,
-                                    ),
-                              ),
-                            );
-                          },
-                        );
-                      }).toList(),
+                _ChaptersSection(
+                  isSpanish: isSpanish,
+                  chapters: chapters,
+                  onChapterTap: (i, chapter) {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder:
+                            (_) => ReaderPage(
+                              file: chapter['file']!,
+                              title: chapter['title']!,
+                              chapters: chapters,
+                              index: i,
+                            ),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
+                ListTile(
+                  leading: const Icon(
+                    Icons.workspace_premium_rounded,
+                    color: AppTheme.darkGold,
+                  ),
+                  title: Text(
+                    tr(isSpanish, 'drawer_learning', 'Ma Pratique'),
+                    style: const TextStyle(
+                      color: AppTheme.drawerText,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.darkGold,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LearningPage(),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.nightlight_round,
+                    color: AppTheme.darkGold,
+                  ),
+                  title: Text(
+                    tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
+                    style: const TextStyle(
+                      color: AppTheme.drawerText,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.darkGold,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const NafilasListPage(),
+                      ),
+                    );
+                  },
+                ),
                 ListTile(
                   leading: const Icon(
                     Icons.info_rounded,
                     color: AppTheme.darkGold,
                   ),
-                  title: const Text(
-                    "À propos",
-                    style: TextStyle(color: AppTheme.darkGold),
+                  title: Text(
+                    tr(isSpanish, 'drawer_about', 'À propos'),
+                    style: const TextStyle(
+                      color: AppTheme.drawerText,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
                   ),
                   trailing: const Icon(
                     Icons.chevron_right_rounded,
@@ -262,9 +333,13 @@ class _HomePageState extends State<HomePage> {
                     Icons.alternate_email_rounded,
                     color: AppTheme.darkGold,
                   ),
-                  title: const Text(
-                    'Contact',
-                    style: TextStyle(color: AppTheme.darkGold),
+                  title: Text(
+                    tr(isSpanish, 'drawer_contact', 'Contact'),
+                    style: const TextStyle(
+                      color: AppTheme.drawerText,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
                   ),
                   trailing: const Icon(
                     Icons.chevron_right_rounded,
@@ -285,6 +360,114 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FlagButton extends StatelessWidget {
+  final String emoji;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FlagButton({
+    required this.emoji,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? AppTheme.gold : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Text(emoji, style: const TextStyle(fontSize: 18)),
+      ),
+    );
+  }
+}
+
+/// Section "Chapitres" du drawer, avec une icône d'expansion dont le sens
+/// (bas replié / haut déplié) est géré explicitement pour éviter le rendu
+/// incohérent de l'icône par défaut d'ExpansionTile en Material 3.
+class _ChaptersSection extends StatefulWidget {
+  final bool isSpanish;
+  final List<Map<String, String>> chapters;
+  final void Function(int index, Map<String, String> chapter) onChapterTap;
+
+  const _ChaptersSection({
+    required this.isSpanish,
+    required this.chapters,
+    required this.onChapterTap,
+  });
+
+  @override
+  State<_ChaptersSection> createState() => _ChaptersSectionState();
+}
+
+class _ChaptersSectionState extends State<_ChaptersSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: const Icon(
+            Icons.auto_stories_rounded,
+            color: AppTheme.darkGold,
+          ),
+          title: Text(
+            tr(widget.isSpanish, 'drawer_chapters', 'Chapitres'),
+            style: const TextStyle(
+              color: AppTheme.drawerText,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          trailing: AnimatedRotation(
+            turns: _expanded ? 0.25 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const Icon(
+              Icons.chevron_right_rounded,
+              color: AppTheme.darkGold,
+            ),
+          ),
+          onTap: () => setState(() => _expanded = !_expanded),
+        ),
+        if (_expanded)
+          ...widget.chapters.asMap().entries.map((entry) {
+            final i = entry.key;
+            final chapter = entry.value;
+
+            return ListTile(
+              dense: true,
+              leading: const Icon(
+                Icons.bookmark_border_rounded,
+                color: AppTheme.darkGold,
+                size: 20,
+              ),
+              title: Text(
+                chapter['title']!,
+                style: const TextStyle(
+                  color: AppTheme.drawerText,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () => widget.onChapterTap(i, chapter),
+            );
+          }),
+      ],
     );
   }
 }

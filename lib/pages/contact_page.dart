@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../controllers/locale_controller.dart';
+import '../l10n/ui_strings_es.dart';
+import '../theme/app_theme.dart';
 
 class ContactPage extends StatelessWidget {
   const ContactPage({super.key});
@@ -13,41 +19,110 @@ class ContactPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isSpanish = context.watch<LocaleController>().isSpanish;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Contactez-nous')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
+      appBar: AppBar(
+        title: Text(tr(isSpanish, 'contact_page_title', 'Contactez-nous')),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(
+                isSpanish,
+                'contact_intro',
                 'Nous sommes à votre écoute pour toute remarque, suggestion ou partenariat.',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color.fromARGB(221, 237, 229, 229),
+              ),
+              style: const TextStyle(
+                fontSize: 16,
+                color: Colors.white,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ContactButton(
+                  icon: const Icon(
+                    Icons.email_outlined,
+                    color: AppTheme.gold,
+                    size: 32,
+                  ),
+                  label: tr(isSpanish, 'contact_email', 'Email'),
+                  onTap: () => _launchUrl('mailto:masssowcode@gmail.com'),
+                ),
+                const SizedBox(width: 32),
+                _ContactButton(
+                  icon: const FaIcon(
+                    FontAwesomeIcons.whatsapp,
+                    color: Color(0xFF25D366),
+                    size: 32,
+                  ),
+                  label: tr(isSpanish, 'contact_whatsapp', 'WhatsApp'),
+                  onTap: () => _launchUrl('https://wa.me/33751068747'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            Center(
+              child: TextButton(
+                onPressed: () => _launchUrl(
+                  'https://masssow.github.io/Khouratoul-Ayni-presentation/',
+                ),
+                child: Text(
+                  tr(
+                    isSpanish,
+                    'contact_privacy_policy',
+                    'Politique de confidentialité',
+                  ),
+                  style: const TextStyle(
+                    color: AppTheme.gold,
+                    decoration: TextDecoration.underline,
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              const Text(
-                '📧 Email :',
-                style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContactButton extends StatelessWidget {
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ContactButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              const SizedBox(height: 10),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
               ),
-              GestureDetector(
-                onTap: () => _launchUrl('mailto:masssowcode@gmail.com'),
-                child: const Text(
-                  'masssowcode@gmail.com',
-                  style: TextStyle(color: Colors.blue),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                '📞 WhatsApp :',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const Text('+33 7 51 06 87 47'),
-              const SizedBox(height: 24),
             ],
           ),
         ),
