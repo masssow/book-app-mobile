@@ -8,7 +8,7 @@ class SettingsController extends ChangeNotifier {
   static const double minTextScale = 0.85;
   static const double maxTextScale = 1.5;
 
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.system;
   double _textScale = 1;
 
   ThemeMode get themeMode => _themeMode;

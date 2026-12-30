@@ -19,14 +19,33 @@ class InvocationCard extends StatefulWidget {
   final String idPrefix;
   final InvocationEntry entry;
 
-  const InvocationCard({super.key, required this.idPrefix, required this.entry});
+  /// Invocation à montrer à l'ouverture (dépliée et surlignée), et la clé à
+  /// poser dessus pour pouvoir défiler jusqu'à elle.
+  final String? targetId;
+  final Key? targetKey;
+
+  const InvocationCard({
+    super.key,
+    required this.idPrefix,
+    required this.entry,
+    this.targetId,
+    this.targetKey,
+  });
 
   @override
   State<InvocationCard> createState() => _InvocationCardState();
 }
 
 class _InvocationCardState extends State<InvocationCard> {
-  bool _expanded = false;
+  late bool _expanded = [
+    for (var i = 1; i <= widget.entry.children.length; i++)
+      '${widget.idPrefix}-$i',
+  ].contains(widget.targetId);
+
+  Widget _markTarget(String id, Widget tile) =>
+      id == widget.targetId
+          ? ArrivalHighlight(key: widget.targetKey, child: tile)
+          : tile;
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +71,15 @@ class _InvocationCardState extends State<InvocationCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _InvocationTile(
-              id: id,
-              title: entry.title,
-              text: entry.text,
-              isSalawat: isSalawat,
-              isSpanish: isSpanish,
+            _markTarget(
+              id,
+              _InvocationTile(
+                id: id,
+                title: entry.title,
+                text: entry.text,
+                isSalawat: isSalawat,
+                isSpanish: isSpanish,
+              ),
             ),
             if (hasChildren) ...[
               const SizedBox(height: 8),
@@ -70,17 +92,19 @@ class _InvocationCardState extends State<InvocationCard> {
                       color: context.colors.title,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      isSpanish
-                          ? (_expanded
-                              ? 'Ocultar las ${entry.children.length} invocaciones'
-                              : 'Ver las ${entry.children.length} invocaciones')
-                          : (_expanded
-                              ? 'Masquer les ${entry.children.length} invocations'
-                              : 'Voir les ${entry.children.length} invocations'),
-                      style: TextStyle(
-                        color: context.colors.title,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        isSpanish
+                            ? (_expanded
+                                ? 'Ocultar las ${entry.children.length} invocaciones'
+                                : 'Ver las ${entry.children.length} invocaciones')
+                            : (_expanded
+                                ? 'Masquer les ${entry.children.length} invocations'
+                                : 'Voir les ${entry.children.length} invocations'),
+                        style: TextStyle(
+                          color: context.colors.title,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -97,15 +121,23 @@ class _InvocationCardState extends State<InvocationCard> {
                         Container(
                           decoration: BoxDecoration(
                             border: Border(
-                              left: BorderSide(color: context.colors.title.withValues(alpha: 0.4), width: 2),
+                              left: BorderSide(
+                                color: context.colors.title.withValues(
+                                  alpha: 0.4,
+                                ),
+                                width: 2,
+                              ),
                             ),
                           ),
                           padding: const EdgeInsets.only(left: 10),
-                          child: _InvocationTile(
-                            id: '${widget.idPrefix}-${i + 1}',
-                            title: entry.children[i].title,
-                            text: entry.children[i].text,
-                            isSpanish: isSpanish,
+                          child: _markTarget(
+                            '${widget.idPrefix}-${i + 1}',
+                            _InvocationTile(
+                              id: '${widget.idPrefix}-${i + 1}',
+                              title: entry.children[i].title,
+                              text: entry.children[i].text,
+                              isSpanish: isSpanish,
+                            ),
                           ),
                         ),
                       ],
@@ -185,19 +217,25 @@ class _InvocationTile extends StatelessWidget {
                     (child, animation) =>
                         ScaleTransition(scale: animation, child: child),
                 child: Icon(
-                key: ValueKey(tracked),
-                tracked ? Icons.bookmark : Icons.bookmark_add_outlined,
-                color: tracked ? context.colors.gold : context.colors.textSecondary,
-              ),
+                  key: ValueKey(tracked),
+                  tracked ? Icons.bookmark : Icons.bookmark_add_outlined,
+                  color:
+                      tracked
+                          ? context.colors.gold
+                          : context.colors.textSecondary,
+                ),
               ),
               tooltip: tr(
                 isSpanish,
-                tracked ? 'invocation_already_tracked' : 'invocation_add_tracked',
+                tracked
+                    ? 'invocation_already_tracked'
+                    : 'invocation_add_tracked',
                 tracked ? 'Déjà dans Ma Pratique' : 'Ajouter à Ma Pratique',
               ),
-              onPressed: tracked
-                  ? null
-                  : () => controller.addInvocation(
+              onPressed:
+                  tracked
+                      ? null
+                      : () => controller.addInvocation(
                         id,
                         text,
                         sourceFile: '31.invocations',

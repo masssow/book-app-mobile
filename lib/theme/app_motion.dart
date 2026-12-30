@@ -18,6 +18,9 @@ abstract final class AppMotion {
   /// Apparition d'un écran, barre de progression.
   static const slow = Duration(milliseconds: 350);
 
+  /// Surlignage passager du passage vers lequel on vient de défiler.
+  static const highlight = Duration(milliseconds: 2500);
+
   /// Décalage entre deux éléments qui apparaissent à la suite.
   static const stagger = Duration(milliseconds: 60);
 

@@ -132,6 +132,11 @@ class _LearningTileState extends State<_LearningTile> {
               title: chapters[index]['title']!,
               chapters: chapters,
               index: index,
+              target: (
+                id: widget.id,
+                text: widget.item.text,
+                position: widget.item.sourcePosition,
+              ),
             ),
       ),
     );
@@ -164,7 +169,10 @@ class _LearningTileState extends State<_LearningTile> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AnimatedSize(
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openSourceChapter(context),
+                    child: AnimatedSize(
                     duration: AppMotion.medium,
                     curve: AppMotion.curve,
                     alignment: Alignment.topCenter,
@@ -179,6 +187,7 @@ class _LearningTileState extends State<_LearningTile> {
                         ),
                       )
                       : _InvocationText(item: item),
+                  ),
                   ),
                   if (isLong)
                     Padding(

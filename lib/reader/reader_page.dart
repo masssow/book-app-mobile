@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:html/dom.dart' as dom;
 import 'package:in_app_review/in_app_review.dart';
 import 'package:provider/provider.dart';
 
@@ -14,14 +15,19 @@ import '../data/invocations.dart';
 import '../data/invocations_es.dart';
 import '../l10n/ui_strings_es.dart';
 import '../services/storage_service.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/html_text.dart';
 import '../widgets/invocation_card.dart';
 import '../widgets/practice_illustration.dart';
 import '../widgets/reading_text_scale.dart';
+import '../widgets/soft_motion.dart';
 
 /// Nombre de chapitres lus avant de proposer une notation de l'app.
 const _kReviewPromptThreshold = 3;
+
+typedef _Passage =
+    ({String id, String text, String? html, String? groupTitle});
 
 class ReaderPage extends StatefulWidget {
   final String file;
@@ -29,12 +35,16 @@ class ReaderPage extends StatefulWidget {
   final List<Map<String, String>> chapters;
   final int index;
 
+  /// Passage enregistré dans Ma Pratique à montrer à l'ouverture.
+  final ({String id, String text, int? position})? target;
+
   const ReaderPage({
     super.key,
     required this.file,
     required this.title,
     required this.chapters,
     required this.index,
+    this.target,
   });
 
   @override
@@ -44,6 +54,7 @@ class ReaderPage extends StatefulWidget {
 class _ReaderPageState extends State<ReaderPage> {
   String content = '';
   bool isSpanish = false;
+  final _targetKey = GlobalKey();
 
   @override
   void initState() {
@@ -145,6 +156,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
       if (mounted) {
         setState(() => content = data);
+        _scrollToTarget();
       }
     } catch (e) {
       if (mounted) {
@@ -178,12 +190,144 @@ class _ReaderPageState extends State<ReaderPage> {
     return null;
   }
 
-  Future<void> _addToLearning(String id, String text, String? html) async {
+  static bool _isRouge(dom.Element element) =>
+      element.localName == 'b' && element.classes.contains('rouge');
+
+  static bool _isTappable(dom.Element element) =>
+      element.text.trim().isNotEmpty && !_isRouge(element);
+
+  /// Ce que Ma Pratique enregistre pour un passage du chapitre.
+  _Passage _passageOf(dom.Element element) {
+    // Le texte brut reste la base des identifiants déjà enregistrés.
+    final rawText = element.text.trim();
+    final group = _groupFor(rawText);
+    if (group != null) {
+      return (
+        id: '${widget.file}-group-${group.title.hashCode}',
+        text: group.text,
+        // Le texte du groupe est affiché via HighlightedText.
+        html: null,
+        groupTitle: group.title,
+      );
+    }
+
+    final isSpan = element.localName == 'span';
+    return (
+      id: _invocationId(isSpan ? element.attributes['id'] : null, rawText),
+      text: htmlFragmentToText(element.innerHtml),
+      // outerHtml garde la balise <b>, nécessaire pour que Ma Pratique
+      // applique le même style que le chapitre.
+      html: (isSpan ? element.innerHtml : element.outerHtml).trim(),
+      groupTitle: null,
+    );
+  }
+
+  static dom.Element _rootOf(dom.Element element) {
+    var root = element;
+    while (root.parent != null) {
+      root = root.parent!;
+    }
+    return root;
+  }
+
+  static List<dom.Element> _passagesIn(dom.Element element) =>
+      _rootOf(element).querySelectorAll('b, span');
+
+  /// Passage demandé par Ma Pratique : celui touché à l'enregistrement, ou à
+  /// défaut (entrée ancienne) le premier au même contenu. En dernier recours,
+  /// celui qui a le même rang : les versions française et espagnole d'un
+  /// chapitre ont les mêmes passages dans le même ordre.
+  dom.Element? _findTarget(dom.Element anyPassage) {
+    final target = widget.target;
+    if (target == null) return null;
+
+    final passages = _passagesIn(anyPassage);
+    final position = target.position;
+    dom.Element? first;
+    for (final (i, element) in passages.indexed) {
+      if (!_isTappable(element)) continue;
+      // Le texte compte aussi : l'identifiant change avec les espaces du
+      // fichier, qui diffèrent d'une langue à l'autre.
+      final passage = _passageOf(element);
+      if (passage.id != target.id && passage.text != target.text) continue;
+      if (position == null || position == i) return element;
+      first ??= element;
+    }
+    if (first != null || position == null || position >= passages.length) {
+      return first;
+    }
+    final samePosition = passages[position];
+    return _isTappable(samePosition) ? samePosition : null;
+  }
+
+  // Recherché une seule fois par analyse du chapitre par Html.
+  dom.Element? _targetRoot;
+  dom.Element? _targetElement;
+
+  dom.Element? _targetIn(dom.Element element) {
+    if (widget.target == null) return null;
+    final root = _rootOf(element);
+    if (!identical(root, _targetRoot)) {
+      _targetRoot = root;
+      _targetElement = _findTarget(element);
+    }
+    return _targetElement;
+  }
+
+  void _scrollToTarget() {
+    if (widget.target == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext = _targetKey.currentContext;
+      if (targetContext == null) return;
+      Scrollable.ensureVisible(
+        targetContext,
+        alignment: 0.2,
+        duration: AppMotion.slow,
+        curve: AppMotion.curve,
+      );
+    });
+  }
+
+  Widget _buildPassage(
+    dom.Element element,
+    AppColors colors,
+    double fontScale,
+  ) {
+    if (element.text.trim().isEmpty) return const SizedBox.shrink();
+
+    final displayText = htmlFragmentToText(element.innerHtml);
+    final style = TextStyle(
+      color: colors.gold,
+      fontWeight: FontWeight.bold,
+      fontSize: 14 * fontScale,
+    );
+    if (_isRouge(element)) {
+      return Text(displayText, style: style.copyWith(color: colors.rouge));
+    }
+
+    final passage = _passageOf(element);
+    final text = GestureDetector(
+      onTap: () => _showLearningDialog(element, passage),
+      child: Text(
+        displayText,
+        style: style.copyWith(
+          decoration:
+              passage.groupTitle != null ? TextDecoration.underline : null,
+        ),
+      ),
+    );
+
+    if (!identical(_targetIn(element), element)) return text;
+    return ArrivalHighlight(key: _targetKey, child: text);
+  }
+
+  Future<void> _addToLearning(dom.Element element, _Passage passage) async {
     await context.read<LearningController>().addInvocation(
-          id,
-          text,
-          html: html,
+          passage.id,
+          passage.text,
+          html: passage.html,
           sourceFile: widget.file,
+          sourcePosition: _passagesIn(element).indexOf(element),
         );
 
     if (!mounted) return;
@@ -200,7 +344,8 @@ class _ReaderPageState extends State<ReaderPage> {
     );
   }
 
-  void _showLearningDialog(String id, String text, [String? html, String? groupTitle]) {
+  void _showLearningDialog(dom.Element element, _Passage passage) {
+    final groupTitle = passage.groupTitle;
     showDialog(
       context: context,
       builder:
@@ -237,7 +382,7 @@ class _ReaderPageState extends State<ReaderPage> {
                   ElevatedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
-                      _addToLearning(id, text, html);
+                      _addToLearning(element, passage);
                     },
                     icon: const Icon(Icons.bookmark_add_outlined),
                     label: Text(
@@ -260,15 +405,20 @@ class _ReaderPageState extends State<ReaderPage> {
     final entries = isSpanish ? invocationListEs : invocationList;
     final idPrefix = isSpanish ? '31.invocations-card-es' : '31.invocations-card';
 
-    return ListView.separated(
-      itemCount: entries.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        return InvocationCard(
-          idPrefix: '$idPrefix-$i',
-          entry: entries[i],
-        );
-      },
+    // Pas de ListView : défiler jusqu'à une carte suppose qu'elle existe.
+    return SingleChildScrollView(
+      child: Column(
+        spacing: 12,
+        children: [
+          for (final (i, entry) in entries.indexed)
+            InvocationCard(
+              idPrefix: '$idPrefix-$i',
+              entry: entry,
+              targetId: widget.target?.id,
+              targetKey: _targetKey,
+            ),
+        ],
+      ),
     );
   }
 
@@ -350,108 +500,17 @@ class _ReaderPageState extends State<ReaderPage> {
                         child: Html(
                           data: content,
                           extensions: [
-                            TagExtension(
-                              tagsToExtend: {'span'},
-                              builder: (context) {
-                                final rawText =
-                                    context.element?.text.trim() ?? '';
-                                if (rawText.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-
-                                // rawText reste la base des identifiants
-                                // déjà enregistrés dans Ma Pratique.
-                                final displayText = htmlFragmentToText(
-                                  context.element!.innerHtml,
-                                );
-                                final group = _groupFor(rawText);
-                                final id = group != null
-                                    ? '${widget.file}-group-${group.title.hashCode}'
-                                    : _invocationId(context.attributes['id'], rawText);
-                                final saveText = group?.text ?? displayText;
-                                final saveHtml =
-                                    group == null ? context.element?.innerHtml.trim() : null;
-
-                                return GestureDetector(
-                                  onTap: () => _showLearningDialog(id, saveText, saveHtml, group?.title),
-                                  child: Text(
-                                    displayText,
-                                    style: TextStyle(
-                                      color: colors.gold,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14 * fontScale,
-                                      decoration:
-                                          group != null ? TextDecoration.underline : null,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
                             // La majorité des invocations du livre sont en <b>
-                            // (doré), pas en <span> : on les rend tappables
+                            // (doré), pas en <span> : les deux sont tappables
                             // pour "Ma Pratique" sans toucher au HTML.
                             TagExtension(
-                              tagsToExtend: {'b'},
-                              builder: (context) {
-                                final rawText =
-                                    context.element?.text.trim() ?? '';
-                                if (rawText.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-
-                                final isRouge =
-                                    context.attributes['class']?.contains(
-                                      'rouge',
-                                    ) ??
-                                    false;
-
-                                if (isRouge) {
-                                  return Text(
-                                    htmlFragmentToText(
-                                      context.element!.innerHtml,
-                                    ),
-                                    style: TextStyle(
-                                      color: colors.rouge,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14 * fontScale,
-                                    ),
-                                  );
-                                }
-
-                                // rawText reste la base des identifiants
-                                // déjà enregistrés dans Ma Pratique.
-                                final displayText = htmlFragmentToText(
-                                  context.element!.innerHtml,
-                                );
-                                final group = _groupFor(rawText);
-                                final id = group != null
-                                    ? '${widget.file}-group-${group.title.hashCode}'
-                                    : _invocationId(null, rawText);
-                                final saveText = group?.text ?? displayText;
-                                // outerHtml (pas innerHtml) : préserve la
-                                // balise <b>/<b class="rouge"> elle-même,
-                                // nécessaire pour que Ma Pratique applique le
-                                // même style que le chapitre lors du rendu.
-                                // Non utilisé quand le tap appartient à un
-                                // groupe (le texte du groupe est affiché via
-                                // HighlightedText, pas via le HTML brut).
-                                final saveHtml =
-                                    group == null ? context.element?.outerHtml.trim() : null;
-
-                                return GestureDetector(
-                                  onTap: () => _showLearningDialog(id, saveText, saveHtml, group?.title),
-                                  child: Text(
-                                    displayText,
-                                    style: TextStyle(
-                                      color: colors.gold,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14 * fontScale,
-                                      decoration:
-                                          group != null ? TextDecoration.underline : null,
-                                    ),
+                              tagsToExtend: {'b', 'span'},
+                              builder:
+                                  (context) => _buildPassage(
+                                    context.element!,
+                                    colors,
+                                    fontScale,
                                   ),
-                                );
-                              },
                             ),
                           ],
                           style: {

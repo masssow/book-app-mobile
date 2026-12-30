@@ -195,10 +195,10 @@ class StorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return ThemeMode.values.asNameMap()[prefs.getString(_themeModeKey)] ??
-          ThemeMode.dark;
+          ThemeMode.system;
     } catch (e) {
       log('StorageService.getThemeMode failed: $e');
-      return ThemeMode.dark;
+      return ThemeMode.system;
     }
   }
 
@@ -310,6 +310,10 @@ class LearningItem {
   /// rouvrir ce chapitre depuis Ma Pratique. Absent pour les entrées
   /// enregistrées avant cet ajout.
   final String? sourceFile;
+  /// Rang du passage touché parmi les passages (<b> et <span>) du chapitre :
+  /// distingue deux passages au texte identique quand on y revient. Absent
+  /// pour les cartes du chapitre 31 et les entrées antérieures à cet ajout.
+  final int? sourcePosition;
 
   const LearningItem({
     required this.text,
@@ -317,6 +321,7 @@ class LearningItem {
     required this.count,
     this.html,
     this.sourceFile,
+    this.sourcePosition,
   });
 
   LearningItem copyWith({bool? learned, int? count}) {
@@ -326,6 +331,7 @@ class LearningItem {
       count: count ?? this.count,
       html: html,
       sourceFile: sourceFile,
+      sourcePosition: sourcePosition,
     );
   }
 
@@ -335,6 +341,7 @@ class LearningItem {
         'count': count,
         if (html != null) 'html': html,
         if (sourceFile != null) 'sourceFile': sourceFile,
+        if (sourcePosition != null) 'sourcePosition': sourcePosition,
       };
 
   factory LearningItem.fromJson(Map<String, dynamic> json) {
@@ -344,6 +351,7 @@ class LearningItem {
       count: json['count'] as int? ?? 0,
       html: json['html'] as String?,
       sourceFile: json['sourceFile'] as String?,
+      sourcePosition: json['sourcePosition'] as int?,
     );
   }
 }

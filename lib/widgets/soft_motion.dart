@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_motion.dart';
+import '../theme/app_theme.dart';
 
 /// Apparition unique en fondu et léger glissement. [index] décale les
 /// éléments d'un même écran.
@@ -71,6 +72,33 @@ class SoftExpand extends StatelessWidget {
       curve: AppMotion.curve,
       alignment: Alignment.topCenter,
       child: expanded ? child : const SizedBox(width: double.infinity),
+    );
+  }
+}
+
+/// Surligne [child] à son apparition, puis s'efface : montre le passage vers
+/// lequel on vient de défiler. Le texte lui-même ne bouge pas.
+class ArrivalHighlight extends StatelessWidget {
+  final Widget child;
+
+  const ArrivalHighlight({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder(
+      tween: Tween<double>(begin: 0.35, end: 0),
+      duration: AppMotion.highlight,
+      // Reste bien visible pendant le défilement avant de s'effacer.
+      curve: const Interval(0.5, 1),
+      builder:
+          (_, alpha, child) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppTheme.gold.withValues(alpha: alpha),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: child,
+          ),
+      child: child,
     );
   }
 }

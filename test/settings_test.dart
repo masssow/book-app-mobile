@@ -15,7 +15,7 @@ void main() {
   test('les réglages sont conservés et la taille reste dans les bornes', () async {
     final settings = SettingsController();
     await settings.load();
-    expect(settings.themeMode, ThemeMode.dark);
+    expect(settings.themeMode, ThemeMode.system);
     expect(settings.textScale, 1);
 
     await settings.setThemeMode(ThemeMode.light);
