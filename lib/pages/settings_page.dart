@@ -1,4 +1,5 @@
 // File: lib/pages/settings_page.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:provider/provider.dart';
@@ -106,19 +107,21 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          _Section(
-            icon: Icons.star_rounded,
-            title: tr(isSpanish, 'settings_rate', 'Noter l\'application'),
-            onTap: () => _rateApp(context, isSpanish),
-            child: Text(
-              tr(
-                isSpanish,
-                'settings_rate_hint',
-                'Votre avis aide d\'autres lecteurs à découvrir le livre.',
+          // La version web n'a pas de fiche sur un store.
+          if (!kIsWeb)
+            _Section(
+              icon: Icons.star_rounded,
+              title: tr(isSpanish, 'settings_rate', 'Noter l\'application'),
+              onTap: () => _rateApp(context, isSpanish),
+              child: Text(
+                tr(
+                  isSpanish,
+                  'settings_rate_hint',
+                  'Votre avis aide d\'autres lecteurs à découvrir le livre.',
+                ),
+                style: TextStyle(color: context.colors.textSecondary),
               ),
-              style: TextStyle(color: context.colors.textSecondary),
             ),
-          ),
         ],
       ),
     );

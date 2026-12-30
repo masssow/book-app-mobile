@@ -79,6 +79,12 @@ class _NafilasListPageState extends State<NafilasListPage> {
 
     try {
       await StorageService.saveRamadanStartDate(picked);
+      // Pas de rappels programmés sur le web : la date sert seulement à
+      // mettre en avant la nafila du soir.
+      if (kIsWeb) {
+        if (mounted) setState(() => _ramadanStart = picked);
+        return;
+      }
       await NotificationService.requestPermission();
       final result =
           await NotificationService.scheduleRamadanNotifications(picked);

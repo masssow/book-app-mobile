@@ -71,7 +71,7 @@ class ContactPage extends StatelessWidget {
             Center(
               child: TextButton(
                 onPressed: () => _launchUrl(
-                  'https://masssow.github.io/Khouratoul-Ayni-presentation/',
+                  'https://masssow.github.io/Khouratoul-Ayni-presentation/confidentialite.html',
                 ),
                 child: Text(
                   tr(

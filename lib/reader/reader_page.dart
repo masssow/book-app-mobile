@@ -1,4 +1,5 @@
 // File: lib/reader/reader_page.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
@@ -74,6 +75,9 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   Future<void> _maybePromptReview() async {
+    // La version web n'a pas de fiche sur un store.
+    if (kIsWeb) return;
+
     final alreadyRequested = await StorageService.getHasRequestedReview();
     if (alreadyRequested) return;
 

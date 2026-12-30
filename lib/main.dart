@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -39,12 +40,20 @@ void main() {
       runApp(MuslimBookApp(settings: settings, locale: locale));
     },
     (error, stack) {
+      // Crashlytics n'existe pas sur le web.
+      if (kIsWeb) {
+        log('Erreur non interceptée', error: error, stackTrace: stack);
+        return;
+      }
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     },
   );
 }
 
 Future<void> _initBackgroundServices() async {
+  // Ni Crashlytics ni rappels programmés dans la version web (iPhone).
+  if (kIsWeb) return;
+
   try {
     await Firebase.initializeApp();
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
