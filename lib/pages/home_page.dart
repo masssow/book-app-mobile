@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../utils/practice_title.dart';
@@ -40,6 +41,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
   void initState() {
     super.initState();
     _loadProgress();
+    _offerUpdate();
     // La nuit affichée doit suivre la date si l'app est restée ouverte.
     _lifecycle = AppLifecycleListener(onResume: _loadProgress);
   }
@@ -71,6 +73,24 @@ class _HomePageState extends State<HomePage> with RouteAware {
       _readCount = read.length;
       _ramadanStart = ramadanStart;
     });
+  }
+
+  Future<void> _offerUpdate() async {
+    if (!await UpdateService.offerUpdate() || !mounted) return;
+    final isSpanish = context.read<LocaleController>().isSpanish;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(isSpanish, 'update_ready', 'La nouvelle version est prête.'),
+        ),
+        persist: true,
+        showCloseIcon: true,
+        action: SnackBarAction(
+          label: tr(isSpanish, 'update_install', 'Installer'),
+          onPressed: UpdateService.install,
+        ),
+      ),
+    );
   }
 
   void _open(Widget page) {

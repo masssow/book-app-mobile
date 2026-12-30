@@ -1,0 +1,9 @@
+Une application plus belle et plus simple :
+
+• Nouvel accueil : reprenez votre lecture d'un geste
+• Thème clair ou sombre, au choix ou selon votre téléphone
+• Nouvelle page Réglages : thème et taille du texte
+• Ma Pratique : touchez une invocation enregistrée pour revenir au passage exact du livre
+• Ramadan : la prière de la nuit est affichée dès l'accueil
+
+Vos lectures et vos invocations enregistrées sont conservées.

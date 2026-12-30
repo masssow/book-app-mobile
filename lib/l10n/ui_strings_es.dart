@@ -27,6 +27,8 @@ final Map<String, String> uiStringsEs = {
       'Una oración para cada noche, con un recordatorio por la tarde',
   'home_nafilas_hint_web': 'Una oración para cada noche',
   'home_start_reading': 'Comenzar la lectura',
+  'update_ready': 'La nueva versión está lista.',
+  'update_install': 'Instalar',
   'home_treatise_line':
       'Tratado Sufí y de Jurisprudencia\nPor Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
   'home_translation_credit':
