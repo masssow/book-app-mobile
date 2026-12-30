@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -226,6 +227,15 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
       final image = await boundary.toImage(pixelRatio: 3);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       final bytes = byteData!.buffer.asUint8List();
+
+      // Pas de fichiers temporaires sur le web : l'image part de la mémoire.
+      if (kIsWeb) {
+        final name = 'nafila_${widget.index}.png';
+        await Share.shareXFiles([
+          XFile.fromData(bytes, mimeType: 'image/png', name: name),
+        ], fileNameOverrides: [name]);
+        return;
+      }
 
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/nafila_${widget.index}.png');

@@ -1,35 +1,27 @@
 {
-    "name": "ax_reader",
-    "short_name": "ax_reader",
+    "id": "./",
+    "name": "Khouratoul Ayni",
+    "short_name": "Khouratoul Ayni",
+    "description": "L'édition numérique de Khouratoul Ayni, de Cheikh Abo Madyana Shouhaïbou Mbacké, traduite du wolofal.",
+    "lang": "fr",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0D1F1C",
+    "theme_color": "#0D1F1C",
     "orientation": "portrait-primary",
-    "prefer_related_applications": false,
-    "icons": [
+    "prefer_related_applications": true,
+    "related_applications": [
         {
-            "src": "icons/Icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-maskable-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "icons/Icon-maskable-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
+            "platform": "play",
+            "id": "com.khouratoul.app",
+            "url": "https://play.google.com/store/apps/details?id=com.khouratoul.app"
         }
+    ],
+    "icons": [
+        { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ]
 }

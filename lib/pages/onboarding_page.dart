@@ -1,4 +1,5 @@
 // File: lib/pages/onboarding_page.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../services/storage_service.dart';
@@ -41,7 +42,10 @@ const _slides = [
     icon: Icons.nightlight_round,
     title: 'Nafilas Ramadan',
     description:
-        'Retrouvez les nafilas nocturnes du mois de Ramadan, programmez le début de Ramadan et recevez un rappel chaque soir, ainsi que des cartes à partager.',
+        // Pas de rappels dans la version web.
+        kIsWeb
+            ? 'Retrouvez les nafilas nocturnes du mois de Ramadan, indiquez le début de Ramadan pour voir celle du soir, et partagez-les sous forme de cartes.'
+            : 'Retrouvez les nafilas nocturnes du mois de Ramadan, programmez le début de Ramadan et recevez un rappel chaque soir, ainsi que des cartes à partager.',
   ),
 ];
 

@@ -1,177 +1,91 @@
-<!DOCTYPE html><html><head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Remplacé par la valeur de --base-href au moment du build. -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <title>Khouratoul Ayni</title>
+  <meta name="description" content="L'édition numérique de Khouratoul Ayni, de Cheikh Abo Madyana Shouhaïbou Mbacké, traduite du wolofal.">
+  <meta name="theme-color" content="#0D1F1C">
+  <!-- La page de présentation est celle à référencer, pas l'app. -->
+  <meta name="robots" content="noindex">
 
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="ax_reader">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
+  <meta name="apple-mobile-web-app-title" content="Khouratoul Ayni">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon.png">
-
-  <title>ax_reader</title>
   <link rel="manifest" href="manifest.json">
-  
-  
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  <style id="splash-screen-style">
-    html {
-      height: 100%
-    }
 
-    body {
-      margin: 0;
-      min-height: 100%;
-      background-color: #0D1F1C;
-          background-size: 100% 100%;
+  <style>
+    html { height: 100%; background: #0D1F1C; }
+    body { margin: 0; min-height: 100%; background: #0D1F1C; }
+    #splash {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 20px; background: #0D1F1C; color: #E6C66A;
+      font: 16px/1.4 -apple-system, system-ui, sans-serif; text-align: center;
     }
-
-    .center {
-      margin: 0;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
+    #splash img { width: 160px; height: 160px; }
+    #install {
+      position: fixed; z-index: 10; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      max-width: 460px; margin: auto; padding: 16px 56px 16px 18px;
+      border-radius: 16px; border: 1px solid #E6C66A;
+      background: #16332D; color: #fff;
+      font: 15px/1.45 -apple-system, system-ui, sans-serif;
     }
-
-    .contain {
-      display:block;
-      width:100%; height:100%;
-      object-fit: contain;
-    }
-
-    .stretch {
-      display:block;
-      width:100%; height:100%;
-    }
-
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
-    }
-
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
-    }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-    }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
+    #install[hidden] { display: none; }
+    #install strong { color: #F5DF9B; }
+    #install p { margin: 0; }
+    #install a { color: #F5DF9B; display: inline-block; padding: 8px 0 0; }
+    #install button {
+      position: absolute; top: 4px; right: 4px; width: 44px; height: 44px;
+      border: 0; background: none; color: #fff; font-size: 26px; line-height: 1;
     }
   </style>
-  <script id="splash-screen-script">
-    function removeSplashFromWeb() {
-      document.getElementById("splash")?.remove();
-      document.getElementById("splash-branding")?.remove();
-      document.body.style.background = "transparent";
-    }
-  </script>
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  <script src="flutter_bootstrap.js" async=""></script>
+  <div id="splash">
+    <img src="icons/medallion.png" alt="">
+    <span id="splash-text">Ouverture du livre…</span>
+  </div>
 
+  <!-- Safari sur iPhone ne propose jamais l'installation de lui-même. -->
+  <aside id="install" aria-label="Installer l'application" hidden>
+    <p><strong>Installez l'application</strong> avant de commencer : touchez
+      Partager, puis « Sur l'écran d'accueil ».</p>
+    <a href="../#iphone">Voir les étapes</a>
+    <button type="button" aria-label="Fermer">×</button>
+  </aside>
 
-</body></html>
+  <script>
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var installed = navigator.standalone === true ||
+        matchMedia('(display-mode: standalone)').matches;
+      var box = document.getElementById('install');
+      var closed = false;
+      try { closed = sessionStorage.getItem('install-closed') === '1'; } catch (e) {}
+      if (ios && !installed && !closed) box.hidden = false;
+      box.querySelector('button').addEventListener('click', function () {
+        box.hidden = true;
+        try { sessionStorage.setItem('install-closed', '1'); } catch (e) {}
+      });
+
+      addEventListener('flutter-first-frame', function () {
+        var splash = document.getElementById('splash');
+        if (splash) splash.remove();
+      });
+
+      // Copie l'app dans le téléphone pour la lecture hors ligne. sw.js
+      // n'existe que dans le site assemblé par tool/build_site.mjs.
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

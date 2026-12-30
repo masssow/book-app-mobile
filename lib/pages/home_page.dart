@@ -1,4 +1,5 @@
 // File: lib/pages/home_page.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -256,6 +257,13 @@ class _HomePageState extends State<HomePage> with RouteAware {
           tonight ??
           (isCurrent
               ? '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${start.day}/${start.month}/${start.year}'
+              // Pas de rappels dans la version web.
+              : kIsWeb
+              ? tr(
+                isSpanish,
+                'home_nafilas_hint_web',
+                'Une prière pour chaque nuit',
+              )
               : tr(
                 isSpanish,
                 'home_nafilas_hint',
