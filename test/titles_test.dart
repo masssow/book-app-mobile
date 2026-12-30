@@ -89,6 +89,27 @@ void main() {
     expect(find.text('• Premier'), findsNothing);
   });
 
+  testWidgets('le crédit de traduction suit la langue', (tester) async {
+    final locale = LocaleController();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: learning),
+          ChangeNotifierProvider.value(value: locale),
+          ChangeNotifierProvider(create: (_) => SettingsController()),
+        ],
+        child: const MaterialApp(home: HomePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('TRADUIT DU WOLOFAL'), findsOneWidget);
+
+    await locale.setLanguage('es');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('NOUROUL HOUDA'), findsOneWidget);
+    expect(find.textContaining('WOLOFAL'), findsNothing);
+  });
+
   for (final (daysAgo, expected) in [
     (0, nafilaList.first['night']!),
     (12, nafilaList[12]['night']!),
