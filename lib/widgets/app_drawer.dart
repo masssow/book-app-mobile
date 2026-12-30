@@ -10,9 +10,12 @@ import '../pages/about_page.dart';
 import '../pages/contact_page.dart';
 import '../pages/learning_page.dart';
 import '../pages/nafilas_list_page.dart';
+import '../pages/settings_page.dart';
 import '../reader/reader_page.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import 'icon_medallion.dart';
+import 'soft_motion.dart';
 
 /// Menu latéral de l'accueil.
 class AppDrawer extends StatelessWidget {
@@ -30,7 +33,7 @@ class AppDrawer extends StatelessWidget {
     final chapters = isSpanish ? chapterListEs : chapterList;
 
     return Drawer(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.colors.background,
       child: Column(
         children: [
           const _DrawerHeader(),
@@ -69,6 +72,11 @@ class AppDrawer extends StatelessWidget {
                 ),
                 const Divider(height: 32, indent: 20, endIndent: 20),
                 _DrawerItem(
+                  icon: Icons.settings_rounded,
+                  title: tr(isSpanish, 'settings_title', 'Réglages'),
+                  onTap: () => _open(context, const SettingsPage()),
+                ),
+                _DrawerItem(
                   icon: Icons.info_rounded,
                   title: tr(isSpanish, 'drawer_about', 'À propos'),
                   onTap: () => _open(context, const AboutPage()),
@@ -92,43 +100,47 @@ class _DrawerHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        20,
-        MediaQuery.paddingOf(context).top + 24,
-        20,
-        20,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.emerald, AppTheme.surface],
+    // L'en-tête est vert dans les deux thèmes : barre d'état toujours claire.
+    return AnnotatedRegion(
+      value: AppTheme.overlayStyle(Brightness.dark),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(
+          20,
+          MediaQuery.paddingOf(context).top + 24,
+          20,
+          20,
         ),
-        border: Border(bottom: BorderSide(color: AppTheme.gold, width: 1.2)),
-      ),
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/images/branding/medallion.png',
-            width: 68,
-            height: 68,
-            filterQuality: FilterQuality.medium,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppTheme.emerald, AppTheme.forest],
           ),
-          const SizedBox(width: 16),
-          const Expanded(
-            child: Text(
-              'Khouratoul Ayni',
-              style: TextStyle(
-                color: AppTheme.gold,
-                fontFamily: AppTheme.titleFont,
-                fontSize: 24,
-                height: 1.2,
+          border: Border(bottom: BorderSide(color: AppTheme.gold, width: 1.2)),
+        ),
+        child: Row(
+          children: [
+            Image.asset(
+              'assets/images/branding/medallion.png',
+              width: 68,
+              height: 68,
+              filterQuality: FilterQuality.medium,
+            ),
+            const SizedBox(width: 16),
+            const Expanded(
+              child: Text(
+                'Khouratoul Ayni',
+                style: TextStyle(
+                  color: AppTheme.gold,
+                  fontFamily: AppTheme.titleFont,
+                  fontSize: 24,
+                  height: 1.2,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -154,8 +166,8 @@ class _DrawerItem extends StatelessWidget {
       leading: IconMedallion(icon: icon, size: 38),
       title: Text(
         title,
-        style: const TextStyle(
-          color: AppTheme.textPrimary,
+        style: TextStyle(
+          color: context.colors.text,
           fontWeight: FontWeight.w600,
           fontSize: 17,
         ),
@@ -195,40 +207,43 @@ class _ChaptersSectionState extends State<_ChaptersSection> {
           title: widget.title,
           trailing: AnimatedRotation(
             turns: _expanded ? 0.25 : 0,
-            duration: const Duration(milliseconds: 200),
-            child: const Icon(
+            duration: AppMotion.medium,
+            child: Icon(
               Icons.chevron_right_rounded,
-              color: AppTheme.gold,
+              color: context.colors.gold,
             ),
           ),
           onTap: () => setState(() => _expanded = !_expanded),
         ),
-        if (_expanded)
-          for (final (i, chapter) in widget.chapters.indexed)
-            ListTile(
-              dense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              leading: SizedBox(
-                width: 38,
-                child: Text(
-                  '${i + 1}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppTheme.gold,
-                    fontFamily: AppTheme.titleFont,
-                    fontSize: 16,
+        SoftExpand(
+          expanded: _expanded,
+          child: Column(
+            children: [
+              for (final (i, chapter) in widget.chapters.indexed)
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                  leading: SizedBox(
+                    width: 38,
+                    child: Text(
+                      '${i + 1}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.colors.gold,
+                        fontFamily: AppTheme.titleFont,
+                        fontSize: 16,
+                      ),
+                    ),
                   ),
+                  title: Text(
+                    chapter['title']!,
+                    style: TextStyle(color: context.colors.text, fontSize: 15),
+                  ),
+                  onTap: () => widget.onChapterTap(i),
                 ),
-              ),
-              title: Text(
-                chapter['title']!,
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 15,
-                ),
-              ),
-              onTap: () => widget.onChapterTap(i),
-            ),
+            ],
+          ),
+        ),
       ],
     );
   }

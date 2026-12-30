@@ -4,15 +4,18 @@ import 'dart:developer';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'controllers/learning_controller.dart';
 import 'controllers/locale_controller.dart';
+import 'controllers/settings_controller.dart';
 import 'pages/home_page.dart';
 import 'pages/nafila_detail_page.dart';
 import 'pages/onboarding_page.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
+import 'theme/app_motion.dart';
 import 'theme/app_theme.dart';
 import 'utils/route_observer.dart';
 
@@ -20,14 +23,20 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
   runZonedGuarded(
-    () {
+    () async {
       WidgetsFlutterBinding.ensureInitialized();
 
       // Ne bloque pas le premier affichage : Firebase et les notifications
       // s'initialisent en arrière-plan pendant que l'UI est déjà visible.
       unawaited(_initBackgroundServices());
 
-      runApp(const MuslimBookApp());
+      // Lus avant le premier affichage, sinon l'app s'ouvrirait un instant
+      // dans le mauvais thème ou la mauvaise langue.
+      final settings = SettingsController();
+      final locale = LocaleController();
+      await Future.wait([settings.load(), locale.load()]);
+
+      runApp(MuslimBookApp(settings: settings, locale: locale));
     },
     (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
@@ -64,21 +73,45 @@ void _openNafila(int nightIndex) {
 }
 
 class MuslimBookApp extends StatelessWidget {
-  const MuslimBookApp({super.key});
+  final SettingsController settings;
+  final LocaleController locale;
+
+  const MuslimBookApp({
+    super.key,
+    required this.settings,
+    required this.locale,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LearningController()..load()),
-        ChangeNotifierProvider(create: (_) => LocaleController()..load()),
+        ChangeNotifierProvider.value(value: locale),
+        ChangeNotifierProvider.value(value: settings),
       ],
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        navigatorObservers: [routeObserver],
-        title: 'Khouratoul Ayni',
-        theme: AppTheme.theme,
-        home: FutureBuilder<bool>(
+      child: Consumer2<SettingsController, LocaleController>(
+        builder:
+            (context, settings, locale, home) => MaterialApp(
+              navigatorKey: navigatorKey,
+              navigatorObservers: [routeObserver],
+              title: 'Khouratoul Ayni',
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
+              themeMode: settings.themeMode,
+              themeAnimationDuration: AppMotion.medium,
+              locale: Locale(locale.languageCode),
+              supportedLocales: const [Locale('fr'), Locale('es')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              // Pour les écrans sans AppBar.
+              builder:
+                  (context, child) => AnnotatedRegion(
+                    value: AppTheme.overlayStyle(Theme.of(context).brightness),
+                    child: child!,
+                  ),
+              home: home,
+            ),
+        child: FutureBuilder<bool>(
           future: StorageService.getHasSeenOnboarding(),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {

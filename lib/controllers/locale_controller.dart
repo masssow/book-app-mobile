@@ -5,13 +5,18 @@ import '../services/storage_service.dart';
 /// Langue courante de l'app ('fr' ou 'es'), persistée et partagée via
 /// Provider (même pattern que LearningController).
 class LocaleController extends ChangeNotifier {
+  /// L'espagnol attend la relecture du traducteur : sélectionnable seulement
+  /// dans les versions de test. Passer à `true` pour le publier.
+  static const bool spanishAvailable = kDebugMode;
+
   String _languageCode = 'fr';
 
   String get languageCode => _languageCode;
   bool get isSpanish => _languageCode == 'es';
 
   Future<void> load() async {
-    _languageCode = await StorageService.getLocale();
+    final saved = await StorageService.getLocale();
+    _languageCode = spanishAvailable ? saved : 'fr';
     notifyListeners();
   }
 

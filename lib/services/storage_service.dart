@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -177,6 +178,30 @@ class StorageService {
     }
   }
 
+  // -------- Thème --------
+
+  static const _themeModeKey = 'theme_mode';
+
+  static Future<void> saveThemeMode(ThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_themeModeKey, mode.name);
+    } catch (e) {
+      log('StorageService.saveThemeMode failed: $e');
+    }
+  }
+
+  static Future<ThemeMode> getThemeMode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return ThemeMode.values.asNameMap()[prefs.getString(_themeModeKey)] ??
+          ThemeMode.system;
+    } catch (e) {
+      log('StorageService.getThemeMode failed: $e');
+      return ThemeMode.system;
+    }
+  }
+
   // -------- Langue (fr / es) --------
 
   static const _localeKey = 'app_locale';
@@ -285,6 +310,13 @@ class LearningItem {
   /// rouvrir ce chapitre depuis Ma Pratique. Absent pour les entrées
   /// enregistrées avant cet ajout.
   final String? sourceFile;
+  /// Rang du passage touché parmi les passages (<b> et <span>) du chapitre :
+  /// distingue deux passages au texte identique quand on y revient. Absent
+  /// pour les cartes du chapitre 31 et les entrées antérieures à cet ajout.
+  final int? sourcePosition;
+  /// Titre du livre le plus proche au-dessus du passage, pour le reconnaître
+  /// dans la liste. Absent pour les entrées antérieures à cet ajout.
+  final String? title;
 
   const LearningItem({
     required this.text,
@@ -292,6 +324,8 @@ class LearningItem {
     required this.count,
     this.html,
     this.sourceFile,
+    this.sourcePosition,
+    this.title,
   });
 
   LearningItem copyWith({bool? learned, int? count}) {
@@ -301,6 +335,8 @@ class LearningItem {
       count: count ?? this.count,
       html: html,
       sourceFile: sourceFile,
+      sourcePosition: sourcePosition,
+      title: title,
     );
   }
 
@@ -310,6 +346,8 @@ class LearningItem {
         'count': count,
         if (html != null) 'html': html,
         if (sourceFile != null) 'sourceFile': sourceFile,
+        if (sourcePosition != null) 'sourcePosition': sourcePosition,
+        if (title != null) 'title': title,
       };
 
   factory LearningItem.fromJson(Map<String, dynamic> json) {
@@ -319,6 +357,8 @@ class LearningItem {
       count: json['count'] as int? ?? 0,
       html: json['html'] as String?,
       sourceFile: json['sourceFile'] as String?,
+      sourcePosition: json['sourcePosition'] as int?,
+      title: json['title'] as String?,
     );
   }
 }

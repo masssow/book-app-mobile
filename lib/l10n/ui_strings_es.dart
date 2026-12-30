@@ -31,6 +31,20 @@ final Map<String, String> uiStringsEs = {
   'home_translation_credit':
       'TRADUCIDO DEL WOLOFAL POR EL DAHIRA\nSAFÎNATOUL-AMAN DE LOS DOCENTES DE KAOLACK',
 
+  // Réglages
+  'settings_title': 'Ajustes',
+  'settings_theme': 'Tema',
+  'settings_theme_light': 'Claro',
+  'settings_theme_dark': 'Oscuro',
+  'settings_theme_auto': 'Auto',
+  'settings_text_size': 'Tamaño del texto',
+  'settings_text_preview': 'Este es el tamaño del texto durante la lectura.',
+  'settings_language': 'Idioma',
+  'settings_rate': 'Calificar la aplicación',
+  'settings_rate_hint':
+      'Su opinión ayuda a otros lectores a descubrir el libro.',
+  'settings_rate_error': 'No se puede abrir Play Store.',
+
   // Liste des chapitres
   'chapters_page_title': 'Capítulos',
 

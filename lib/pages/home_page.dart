@@ -5,13 +5,18 @@ import 'package:provider/provider.dart';
 import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../utils/practice_title.dart';
 import '../utils/route_observer.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/home_card.dart';
+import '../widgets/soft_motion.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
 import '../data/chapters_es.dart';
+import '../data/nafilas.dart';
+import '../data/nafilas_es.dart';
 import '../l10n/ui_strings_es.dart';
 import 'chapter_list_page.dart';
 import 'learning_page.dart';
@@ -28,11 +33,14 @@ class _HomePageState extends State<HomePage> with RouteAware {
   LastRead? _lastRead;
   int _readCount = 0;
   DateTime? _ramadanStart;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _loadProgress();
+    // La nuit affichée doit suivre la date si l'app est restée ouverte.
+    _lifecycle = AppLifecycleListener(onResume: _loadProgress);
   }
 
   @override
@@ -44,6 +52,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -72,14 +81,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
     final isSpanish = context.watch<LocaleController>().isSpanish;
     final chapters = isSpanish ? chapterListEs : chapterList;
 
-    // Sélecteur de langue espagnol masqué : contenu pas encore relu par le
-    // traducteur. La logique LocaleController reste en place, la langue par
-    // défaut étant 'fr' pour tous les utilisateurs.
     return Scaffold(
       drawer: const AppDrawer(),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white, size: 28),
+        iconTheme: IconThemeData(color: context.colors.text, size: 28),
       ),
       body: SingleChildScrollView(
         child: Stack(
@@ -98,36 +104,39 @@ class _HomePageState extends State<HomePage> with RouteAware {
                 children: [
                   _HomeTitle(isSpanish: isSpanish),
                   const SizedBox(height: 24),
-                  _buildReadingCard(isSpanish, chapters),
+                  FadeSlideIn(child: _buildReadingCard(isSpanish, chapters)),
                   const SizedBox(height: 12),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: HomeCard(
-                            vertical: true,
-                            icon: Icons.auto_stories_rounded,
-                            title: tr(
-                              isSpanish,
-                              'drawer_chapters',
-                              'Chapitres',
+                  FadeSlideIn(
+                    index: 1,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: HomeCard(
+                              vertical: true,
+                              icon: Icons.auto_stories_rounded,
+                              title: tr(
+                                isSpanish,
+                                'drawer_chapters',
+                                'Chapitres',
+                              ),
+                              subtitle: tr(
+                                isSpanish,
+                                'home_chapters_hint',
+                                'Parcourir tout le livre',
+                              ),
+                              onTap: () => _open(const ChapterListPage()),
                             ),
-                            subtitle: tr(
-                              isSpanish,
-                              'home_chapters_hint',
-                              'Parcourir tout le livre',
-                            ),
-                            onTap: () => _open(const ChapterListPage()),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(child: _buildLearningCard(isSpanish)),
-                      ],
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildLearningCard(isSpanish)),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildNafilasCard(isSpanish),
+                  FadeSlideIn(index: 2, child: _buildNafilasCard(isSpanish)),
                   const SizedBox(height: 28),
                   Text(
                     tr(
@@ -135,7 +144,10 @@ class _HomePageState extends State<HomePage> with RouteAware {
                       'home_translation_credit',
                       'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
                     ),
-                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
+                      fontSize: 11,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -183,6 +195,18 @@ class _HomePageState extends State<HomePage> with RouteAware {
   Widget _buildLearningCard(bool isSpanish) {
     final items = context.watch<LearningController>().items.values;
     final learned = items.where((item) => item.learned).length;
+    // Du plus récent au plus ancien ; plusieurs invocations peuvent venir du
+    // même titre, qu'on n'affiche qu'une fois.
+    final chapters = isSpanish ? chapterListEs : chapterList;
+    final lastTitles =
+        items
+            .toList()
+            .reversed
+            .map((item) => practiceTitle(item, chapters))
+            .nonNulls
+            .toSet()
+            .take(2)
+            .toList();
 
     return HomeCard(
       vertical: true,
@@ -196,8 +220,25 @@ class _HomePageState extends State<HomePage> with RouteAware {
                 'Vos invocations à apprendre',
               )
               : '$learned / ${items.length} ${tr(isSpanish, 'home_learned', 'apprises')}',
+      items: lastTitles,
       onTap: () => _open(const LearningPage()),
     );
+  }
+
+  /// Titre de la nafila du jour, avec le même calcul que les rappels : la nuit
+  /// n a lieu le soir du jour (début + n). Null hors du Ramadan réglé.
+  String? _nightOfToday(List<Map<String, String>> nights) {
+    final start = _ramadanStart;
+    if (start == null) return null;
+    final now = DateTime.now();
+    // En UTC : un changement d'heure ne décale pas le nombre de jours.
+    final index =
+        DateTime.utc(
+          now.year,
+          now.month,
+          now.day,
+        ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
+    return index >= 0 && index < nights.length ? nights[index]['night'] : null;
   }
 
   Widget _buildNafilasCard(bool isSpanish) {
@@ -206,30 +247,35 @@ class _HomePageState extends State<HomePage> with RouteAware {
     final isCurrent =
         start != null &&
         DateTime.now().isBefore(start.add(const Duration(days: 30)));
+    final tonight = _nightOfToday(isSpanish ? nafilaListEs : nafilaList);
 
     return HomeCard(
       icon: Icons.nightlight_round,
       title: tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
       subtitle:
-          isCurrent
+          tonight ??
+          (isCurrent
               ? '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${start.day}/${start.month}/${start.year}'
               : tr(
                 isSpanish,
                 'home_nafilas_hint',
                 'Une prière pour chaque nuit, avec un rappel le soir',
-              ),
+              )),
       onTap: () => _open(const NafilasListPage()),
     );
   }
 }
 
 /// Photo de l'auteur, non retouchée, en arrière-plan du haut de l'écran :
-/// un voile sombre la fond dans l'app et garde les textes lisibles.
+/// un voile de la couleur du fond la fond dans l'app et garde les textes lisibles.
 class _HomeBackground extends StatelessWidget {
   const _HomeBackground();
 
   @override
   Widget build(BuildContext context) {
+    final veil = context.colors.background;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Align(
       alignment: Alignment.topCenter,
       child: AspectRatio(
@@ -247,20 +293,31 @@ class _HomeBackground extends StatelessWidget {
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.medium,
                 semanticLabel: 'Cheikh Abo Madyana Shouhaïbou Mbacké',
+                // Apparaît en douceur une fois l'image décodée.
+                frameBuilder:
+                    (_, image, frame, wasSync) =>
+                        wasSync
+                            ? image
+                            : AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: AppMotion.slow,
+                              curve: AppMotion.curve,
+                              child: image,
+                            ),
               ),
             ),
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x990D1F1C),
-                    Color(0x660D1F1C),
-                    Color(0xD90D1F1C),
-                    AppTheme.background,
+                    veil.withValues(alpha: isDark ? 0.6 : 0.3),
+                    veil.withValues(alpha: isDark ? 0.4 : 0.1),
+                    veil.withValues(alpha: 0.85),
+                    veil,
                   ],
-                  stops: [0, 0.3, 0.62, 0.95],
+                  stops: const [0, 0.3, 0.62, 0.95],
                 ),
               ),
             ),
@@ -280,23 +337,25 @@ class _HomeTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const FittedBox(
+        FittedBox(
           child: Text(
             'KHOURATOUL AYNI',
             style: TextStyle(
-              color: AppTheme.gold,
+              color: context.colors.gold,
               fontFamily: AppTheme.titleFont,
               fontSize: 36,
               letterSpacing: 1.5,
-              shadows: [Shadow(color: Colors.black87, blurRadius: 12)],
+              shadows: [
+                Shadow(color: context.colors.background, blurRadius: 12),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 19,
             fontStyle: FontStyle.italic,
           ),
@@ -308,8 +367,8 @@ class _HomeTitle extends StatelessWidget {
             'home_treatise_line',
             'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
           ),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 14,
             height: 1.4,
           ),

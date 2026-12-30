@@ -24,7 +24,7 @@ class IconMedallion extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: onGold ? AppTheme.background : null,
+        color: onGold ? AppTheme.night : null,
         gradient:
             onGold
                 ? null
@@ -37,7 +37,7 @@ class IconMedallion extends StatelessWidget {
       child: Icon(
         icon,
         size: size * 0.54,
-        color: onGold ? AppTheme.gold : AppTheme.background,
+        color: onGold ? AppTheme.gold : AppTheme.night,
       ),
     );
   }

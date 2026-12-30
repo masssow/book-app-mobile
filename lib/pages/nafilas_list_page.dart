@@ -141,10 +141,10 @@ class _NafilasListPageState extends State<NafilasListPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tr(isSpanish, 'nafilas_page_title', 'Nafilas Ramadan')),
-        actions: [
+        actions: const [
           if (kDebugMode)
             IconButton(
-              icon: const Icon(Icons.notifications_active_outlined),
+              icon: Icon(Icons.notifications_active_outlined),
               tooltip: 'Test : rappel dans 1 minute',
               onPressed: NotificationService.scheduleTest,
             ),
@@ -165,15 +165,15 @@ class _NafilasListPageState extends State<NafilasListPage> {
                             'Régler le premier jour de Ramadan prévu',
                           )
                         : '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${_ramadanStart!.day}/${_ramadanStart!.month}/${_ramadanStart!.year}',
-                    style: const TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: context.colors.textSecondary),
                   ),
                 ),
                 TextButton.icon(
                   onPressed: () => _pickRamadanStart(isSpanish),
-                  icon: const Icon(Icons.calendar_month, color: AppTheme.gold),
+                  icon: Icon(Icons.calendar_month, color: context.colors.gold),
                   label: Text(
                     tr(isSpanish, 'nafilas_settings_button', 'Régler'),
-                    style: const TextStyle(color: AppTheme.gold),
+                    style: TextStyle(color: context.colors.gold),
                   ),
                 ),
               ],
@@ -196,8 +196,8 @@ class _NafilasListPageState extends State<NafilasListPage> {
               alignment: Alignment.centerLeft,
               child: Text(
                 tr(isSpanish, 'nafilas_all_nights', 'Toutes les nuits'),
-                style: const TextStyle(
-                  color: AppTheme.darkGold,
+                style: TextStyle(
+                  color: context.colors.title,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -217,13 +217,13 @@ class _NafilasListPageState extends State<NafilasListPage> {
                         : Icons.nightlight_outlined,
                     color:
                         i == currentIndex
-                            ? AppTheme.gold
-                            : AppTheme.darkGold,
+                            ? context.colors.gold
+                            : context.colors.title,
                   ),
                   title: Text(
                     nafila['night']!,
-                    style: const TextStyle(
-                      color: AppTheme.gold,
+                    style: TextStyle(
+                      color: context.colors.gold,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -231,7 +231,7 @@ class _NafilasListPageState extends State<NafilasListPage> {
                     nafila['text']!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: context.colors.textSecondary),
                   ),
                   onTap: () {
                     Navigator.push(
@@ -267,7 +267,7 @@ class _TonightCard extends StatelessWidget {
     final nafila = nights[index];
 
     return Material(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: context.colors.card,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -283,15 +283,15 @@ class _TonightCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppTheme.gold, width: 1.5),
+            border: Border.all(color: context.colors.gold, width: 1.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 tr(isSpanish, 'nafilas_tonight_label', 'NAFILA DE CE SOIR'),
-                style: const TextStyle(
-                  color: AppTheme.darkGold,
+                style: TextStyle(
+                  color: context.colors.title,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
@@ -300,8 +300,8 @@ class _TonightCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 nafila['night']!,
-                style: const TextStyle(
-                  color: AppTheme.gold,
+                style: TextStyle(
+                  color: context.colors.gold,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -311,15 +311,15 @@ class _TonightCard extends StatelessWidget {
                 nafila['text']!,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, height: 1.4),
+                style: TextStyle(color: context.colors.textSecondary, height: 1.4),
               ),
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(
                   tr(isSpanish, 'nafilas_see_detail', 'Voir le détail →'),
-                  style: const TextStyle(
-                    color: AppTheme.gold,
+                  style: TextStyle(
+                    color: context.colors.gold,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

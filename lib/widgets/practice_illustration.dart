@@ -37,8 +37,8 @@ class PracticeIllustration extends StatelessWidget {
                 Text(
                   caption,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontStyle: FontStyle.italic,
                     fontSize: 13,
                   ),

@@ -58,7 +58,7 @@ class _ChapterListPageState extends State<ChapterListPage> with RouteAware {
       body: ListView.separated(
         itemCount: chapters.length,
         separatorBuilder:
-            (_, __) => const Divider(height: 1, color: Colors.white12),
+            (_, __) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final isRead = readChapters.contains(index);
 
@@ -67,16 +67,16 @@ class _ChapterListPageState extends State<ChapterListPage> with RouteAware {
               isRead
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
-              color: isRead ? AppTheme.gold : Colors.white38,
+              color: isRead ? context.colors.gold : context.colors.textFaint,
               size: 20,
             ),
             title: Text(
               chapters[index]['title']!,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.text),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.arrow_forward_ios,
-              color: Color.fromRGBO(185, 151, 91, 1),
+              color: context.colors.title,
             ),
             onTap: () {
               Navigator.push(

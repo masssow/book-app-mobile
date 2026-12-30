@@ -59,21 +59,21 @@ class NafilaCardWidget extends StatelessWidget {
         // délimite est un fond uni vide, utilisable presque jusqu'à son
         // sommet. Seuls les bords (où pendent les lanternes) sont à éviter,
         // déjà exclus par le padding horizontal de 14%.
-        return EdgeInsets.only(
+        return const EdgeInsets.only(
           left: cardWidth * 0.14,
           right: cardWidth * 0.14,
           top: cardHeight * 0.17,
           bottom: cardHeight * 0.42,
         );
       case 2:
-        return EdgeInsets.only(
+        return const EdgeInsets.only(
           left: cardWidth * 0.10,
           right: cardWidth * 0.10,
           top: cardHeight * 0.36,
           bottom: cardHeight * 0.14,
         );
       default:
-        return EdgeInsets.symmetric(
+        return const EdgeInsets.symmetric(
           horizontal: cardWidth * 0.09,
           vertical: cardHeight * 0.14,
         );
@@ -110,7 +110,7 @@ class NafilaCardWidget extends StatelessWidget {
     return Container(
       width: cardWidth,
       height: cardHeight,
-      color: AppTheme.background,
+      color: AppTheme.night,
       child: Stack(
         fit: StackFit.expand,
         children: [

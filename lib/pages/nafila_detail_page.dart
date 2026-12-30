@@ -13,8 +13,10 @@ import '../controllers/locale_controller.dart';
 import '../data/nafilas.dart';
 import '../data/nafilas_es.dart';
 import '../l10n/ui_strings_es.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highlighted_text.dart';
+import '../widgets/reading_text_scale.dart';
 import '../widgets/nafila_card_widget.dart';
 
 class NafilaDetailPage extends StatefulWidget {
@@ -60,13 +62,15 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: HighlightedText(text: nafila['text']!),
+              child: ReadingTextScale(
+                child: HighlightedText(text: nafila['text']!),
+              ),
             ),
             const SizedBox(height: 32),
             Text(
               tr(isSpanish, 'nafila_detail_share_title', 'Partager ce nafila'),
-              style: const TextStyle(
-                color: AppTheme.darkGold,
+              style: TextStyle(
+                color: context.colors.title,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -123,7 +127,7 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
               children: List.generate(NafilaCardWidget.templateCount, (i) {
                 final selected = i == _currentPage;
                 return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.fast,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: selected ? 10 : 7,
                   height: selected ? 10 : 7,
@@ -131,8 +135,8 @@ class _NafilaDetailPageState extends State<NafilaDetailPage> {
                     shape: BoxShape.circle,
                     color:
                         selected
-                            ? AppTheme.gold
-                            : AppTheme.darkGold.withValues(alpha: 0.4),
+                            ? context.colors.gold
+                            : context.colors.title.withValues(alpha: 0.4),
                   ),
                 );
               }),
