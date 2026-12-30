@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/route_observer.dart';
+import '../widgets/home_card.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
 import '../data/chapters_es.dart';
@@ -24,14 +26,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with RouteAware {
-  String? lastFile;
-  String? lastTitle;
-  int? lastIndex;
+  LastRead? _lastRead;
+  int _readCount = 0;
+  DateTime? _ramadanStart;
 
   @override
   void initState() {
     super.initState();
-    _loadLastRead();
+    _loadProgress();
   }
 
   @override
@@ -48,165 +50,169 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   @override
-  void didPopNext() => _loadLastRead();
+  void didPopNext() => _loadProgress();
 
-  Future<void> _loadLastRead() async {
+  Future<void> _loadProgress() async {
     final lastRead = await StorageService.getLastRead();
+    final read = await StorageService.getReadChapters();
+    final ramadanStart = await StorageService.getRamadanStartDate();
+    if (!mounted) return;
+    setState(() {
+      _lastRead = lastRead;
+      _readCount = read.length;
+      _ramadanStart = ramadanStart;
+    });
+  }
 
-    if (lastRead != null && mounted) {
-      setState(() {
-        lastFile = lastRead.file;
-        lastTitle = lastRead.title;
-        lastIndex = lastRead.index;
-      });
-    }
+  void _open(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<LocaleController>();
-    final isSpanish = locale.isSpanish;
+    final isSpanish = context.watch<LocaleController>().isSpanish;
     final chapters = isSpanish ? chapterListEs : chapterList;
 
+    // Sélecteur de langue espagnol masqué : contenu pas encore relu par le
+    // traducteur. La logique LocaleController reste en place, la langue par
+    // défaut étant 'fr' pour tous les utilisateurs.
     return Scaffold(
       drawer: _buildDrawer(context, isSpanish, chapters),
-      appBar: AppBar(
-        title: Text(tr(isSpanish, 'home_title', 'Mon Livre')),
-        // Sélecteur de langue espagnol masqué : contenu pas encore relu par
-        // le traducteur. La logique LocaleController reste en place,
-        // `locale` par défaut sur 'fr' pour tous les utilisateurs.
-      ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: 0.35,
-            child: Image.asset('assets/images/bg_home.jpg', fit: BoxFit.cover),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.fromRGBO(13, 31, 28, 0.55),
-                  Color.fromRGBO(13, 31, 28, 0.85),
-                  AppTheme.background,
-                ],
-                stops: [0.0, 0.6, 1.0],
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            _HomeHeader(isSpanish: isSpanish),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                24 + MediaQuery.paddingOf(context).bottom,
               ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  /// --- CONTENU HAUT (légèrement au-dessus du centre) ---
-                  Expanded(
-                    child: Align(
-                      alignment: const Alignment(0, -0.2),
-                      // -0.2 = légèrement au-dessus du centre
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'KHOURATOUL AYNI',
-                            style: TextStyle(
-                              color: AppTheme.gold,
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            tr(
+                  _buildReadingCard(isSpanish, chapters),
+                  const SizedBox(height: 12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: HomeCard(
+                            icon: Icons.auto_stories_rounded,
+                            title: tr(
                               isSpanish,
-                              'home_treatise_line',
-                              'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke (1918 - 1991).',
+                              'drawer_chapters',
+                              'Chapitres',
                             ),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 15,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            tr(
+                            subtitle: tr(
                               isSpanish,
-                              'home_translation_credit',
-                              'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
+                              'home_chapters_hint',
+                              'Parcourir tout le livre',
                             ),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                            textAlign: TextAlign.center,
+                            onTap: () => _open(const ChapterListPage()),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: _buildLearningCard(isSpanish)),
+                      ],
                     ),
                   ),
-
-                  /// --- BOUTON BAS ---
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.gold,
-                      minimumSize: const Size(double.infinity, 50),
+                  const SizedBox(height: 12),
+                  _buildNafilasCard(isSpanish),
+                  const SizedBox(height: 28),
+                  Text(
+                    tr(
+                      isSpanish,
+                      'home_translation_credit',
+                      'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
                     ),
-                    onPressed: () {
-                      if (lastFile != null &&
-                          lastTitle != null &&
-                          lastIndex != null) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (_) => ReaderPage(
-                                  file: lastFile!,
-                                  title: lastTitle!,
-                                  chapters: chapters,
-                                  index: lastIndex!,
-                                ),
-                          ),
-                        );
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ChapterListPage(),
-                          ),
-                        );
-                      }
-                    },
-                    child: Text(
-                      (lastFile != null &&
-                              lastTitle != null &&
-                              lastIndex != null)
-                          ? tr(isSpanish, 'home_continue_reading', 'Continuer la lecture')
-                          : tr(isSpanish, 'home_start_reading', 'Commencer la lecture'),
-                      style: const TextStyle(color: Colors.black),
-                    ),
+                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildReadingCard(bool isSpanish, List<Map<String, String>> chapters) {
+    final lastRead = _lastRead;
+    if (lastRead == null || lastRead.index >= chapters.length) {
+      return HomeCard(
+        highlighted: true,
+        icon: Icons.menu_book_rounded,
+        title: tr(isSpanish, 'home_start_reading', 'Commencer la lecture'),
+        subtitle: chapters.first['title']!,
+        onTap: () => _open(const ChapterListPage()),
+      );
+    }
+
+    final chapter = chapters[lastRead.index];
+    return HomeCard(
+      highlighted: true,
+      icon: Icons.menu_book_rounded,
+      title: tr(isSpanish, 'home_continue_reading', 'Continuer la lecture'),
+      subtitle: chapter['title']!,
+      progress: _readCount / chapters.length,
+      detail:
+          '$_readCount / ${chapters.length} ${tr(isSpanish, 'home_chapters_read', 'chapitres lus')}',
+      onTap:
+          () => _open(
+            ReaderPage(
+              file: chapter['file']!,
+              title: chapter['title']!,
+              chapters: chapters,
+              index: lastRead.index,
+            ),
+          ),
+    );
+  }
+
+  Widget _buildLearningCard(bool isSpanish) {
+    final items = context.watch<LearningController>().items.values;
+    final learned = items.where((item) => item.learned).length;
+
+    return HomeCard(
+      icon: Icons.workspace_premium_rounded,
+      title: tr(isSpanish, 'drawer_learning', 'Ma Pratique'),
+      subtitle:
+          items.isEmpty
+              ? tr(
+                isSpanish,
+                'home_learning_hint',
+                'Vos invocations à apprendre',
+              )
+              : '$learned / ${items.length} ${tr(isSpanish, 'home_learned', 'apprises')}',
+      onTap: () => _open(const LearningPage()),
+    );
+  }
+
+  Widget _buildNafilasCard(bool isSpanish) {
+    final start = _ramadanStart;
+    // Une date de l'an dernier n'a plus d'intérêt : on réaffiche l'invitation.
+    final isCurrent =
+        start != null &&
+        DateTime.now().isBefore(start.add(const Duration(days: 30)));
+
+    return HomeCard(
+      icon: Icons.nightlight_round,
+      title: tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
+      subtitle:
+          isCurrent
+              ? '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${start.day}/${start.month}/${start.year}'
+              : tr(
+                isSpanish,
+                'home_nafilas_hint',
+                'Une prière pour chaque nuit, avec un rappel le soir',
+              ),
+      onTap: () => _open(const NafilasListPage()),
     );
   }
 
@@ -285,9 +291,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (_) => const LearningPage(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const LearningPage()),
                     );
                   },
                 ),
@@ -377,6 +381,98 @@ class _HomePageState extends State<HomePage> with RouteAware {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// En-tête de l'accueil : photo de l'auteur, non retouchée, dans une arche
+/// dorée sur un halo émeraude, suivie du titre.
+class _HomeHeader extends StatelessWidget {
+  final bool isSpanish;
+
+  const _HomeHeader({required this.isSpanish});
+
+  // Taille volontairement modérée : la photo d'origine est peu définie.
+  static const _photoWidth = 180.0;
+  static const _photoHeight = 220.0;
+  static const _arch = BorderRadius.vertical(
+    top: Radius.circular(_photoWidth / 2),
+    bottom: Radius.circular(12),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + 28,
+            bottom: 20,
+          ),
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              radius: 0.5,
+              colors: [AppTheme.emerald, AppTheme.background],
+            ),
+          ),
+          child: Container(
+            width: _photoWidth,
+            height: _photoHeight,
+            foregroundDecoration: BoxDecoration(
+              borderRadius: _arch,
+              border: Border.all(color: AppTheme.gold, width: 2.5),
+            ),
+            child: ClipRRect(
+              borderRadius: _arch,
+              child: Image.asset(
+                'assets/images/cheikh_image_fondV2.png',
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                semanticLabel: 'Cheikh Abo Madyana Shouhaïbou Mbacké',
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            children: [
+              const FittedBox(
+                child: Text(
+                  'KHOURATOUL AYNI',
+                  style: TextStyle(
+                    color: AppTheme.gold,
+                    fontFamily: AppTheme.titleFont,
+                    fontSize: 34,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tr(
+                  isSpanish,
+                  'home_treatise_line',
+                  'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
+                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -96,7 +96,7 @@ class _NafilasListPageState extends State<NafilasListPage> {
                 'Aucun rappel programmé : vérifiez que les notifications sont autorisées pour l\'app dans les réglages du téléphone.',
               ),
             ),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppTheme.error,
           ),
         );
         return;
@@ -115,7 +115,7 @@ class _NafilasListPageState extends State<NafilasListPage> {
                 ? '${result.count} ${tr(isSpanish, 'nafilas_reminders_scheduled_suffix', '')}$nextLabel'
                 : '${result.count} rappel(s) programmé(s) pour Ramadan 🌙.$nextLabel',
           ),
-          backgroundColor: AppTheme.accentGreen,
+          backgroundColor: AppTheme.success,
         ),
       );
     } catch (e) {
@@ -126,7 +126,7 @@ class _NafilasListPageState extends State<NafilasListPage> {
           content: Text(
             '${tr(isSpanish, 'nafilas_schedule_error_prefix', 'Erreur lors de la programmation des rappels :')} $e',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppTheme.error,
         ),
       );
     }

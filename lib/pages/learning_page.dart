@@ -317,7 +317,7 @@ class _InvocationText extends StatelessWidget {
         ),
         "b": Style(color: AppTheme.gold, fontWeight: FontWeight.bold),
         "b.rouge": Style(
-          color: Colors.red.shade900,
+          color: AppTheme.rouge,
           fontWeight: FontWeight.bold,
         ),
       },

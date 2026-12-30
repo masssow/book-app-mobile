@@ -19,9 +19,15 @@ final Map<String, String> uiStringsEs = {
   'drawer_about': 'Acerca de',
   'drawer_contact': 'Contacto',
   'home_continue_reading': 'Continuar la lectura',
+  'home_chapters_hint': 'Explorar todo el libro',
+  'home_chapters_read': 'capítulos leídos',
+  'home_learning_hint': 'Tus invocaciones por aprender',
+  'home_learned': 'aprendidas',
+  'home_nafilas_hint':
+      'Una oración para cada noche, con un recordatorio por la tarde',
   'home_start_reading': 'Comenzar la lectura',
   'home_treatise_line':
-      'Tratado Sufí y de Jurisprudencia\nPor Cheikh Abo Madyana Shouhaïbou Mbacke (1918 - 1991).',
+      'Tratado Sufí y de Jurisprudencia\nPor Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
   'home_translation_credit':
       'TRADUCIDO DEL WOLOFAL POR EL DAHIRA\nSAFÎNATOUL-AMAN DE LOS DOCENTES DE KAOLACK',
 
