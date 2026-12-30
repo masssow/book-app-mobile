@@ -8,17 +8,13 @@ class AppTheme {
   // Cartes et dialogues, un cran au-dessus du fond.
   static const Color surface = Color(0xFF16332D);
   static const Color surfaceBorder = Color(0xFF2B5148);
-  // Halo derrière le portrait de l'accueil.
-  static const Color emerald = Color(0xFF2A6B59);
+  // Haut du dégradé des cartes de l'accueil et de l'en-tête du menu.
+  static const Color emerald = Color(0xFF245E4F);
 
   static const Color gold = Color(0xFFE6C66A);
   static const Color darkGold = Color.fromRGBO(185, 151, 91, 1);
-  // Plus foncé que darkGold : utilisé pour le texte sur fond clair (drawer),
-  // où darkGold seul manque de contraste.
-  static const Color drawerText = Color(0xFF7A5A28);
-  // Ivoire "papier ancien" plutôt que blanc pur, pour rester dans l'esprit
-  // manuscrit du reste de l'app malgré le fond clair du drawer.
-  static const Color drawerBackground = Color(0xFFF3ECDD);
+  // Haut du dégradé des éléments dorés mis en avant.
+  static const Color lightGold = Color(0xFFF5DF9B);
 
   static const Color textPrimary = Colors.white;
   static const Color textSecondary = Colors.white70;

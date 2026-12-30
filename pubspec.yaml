@@ -72,14 +72,14 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   image: assets/images/branding/splash.png
-  color: "#F3ECDD"
+  color: "#0D1F1C"
   android: true
   ios: true
   android_gravity: center
   ios_content_mode: scaleAspectFit
   android_12:
     image: assets/images/branding/splash_android12.png
-    color: "#F3ECDD"
+    color: "#0D1F1C"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -106,6 +106,7 @@ flutter:
     - assets/nafila_cards/
     - assets/audio/
     - assets/images/cheikh_image_fondV2.png
+    - assets/images/branding/medallion.png
     - assets/images/fullLogoMass.png
     - assets/images/nouroulHoudaLogo.png
 
