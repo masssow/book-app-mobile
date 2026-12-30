@@ -208,7 +208,7 @@ class _ReaderPageState extends State<ReaderPage> {
         content: Text(
           tr(isSpanish, 'reader_added_to_learning', 'Ajouté à Ma Pratique 📖'),
         ),
-        backgroundColor: AppTheme.accentGreen,
+        backgroundColor: AppTheme.success,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -417,7 +417,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                       context.element!.innerHtml,
                                     ),
                                     style: TextStyle(
-                                      color: Colors.red.shade900,
+                                      color: AppTheme.rouge,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14 * fontScale,
                                     ),
@@ -463,7 +463,8 @@ class _ReaderPageState extends State<ReaderPage> {
                           style: {
                             "h1": Style(
                               color: AppTheme.accentGreenLight,
-                              fontSize: FontSize(24 * fontScale),
+                              fontFamily: AppTheme.titleFont,
+                              fontSize: FontSize(26 * fontScale),
                               fontWeight: FontWeight.bold,
                               textAlign: TextAlign.center,
                             ),
@@ -478,7 +479,7 @@ class _ReaderPageState extends State<ReaderPage> {
                               fontSize: FontSize(14 * fontScale),
                             ),
                             "b.rouge": Style(
-                              color: Colors.red.shade900,
+                              color: AppTheme.rouge,
                               fontWeight: FontWeight.bold,
                               fontSize: FontSize(14 * fontScale),
                             ),

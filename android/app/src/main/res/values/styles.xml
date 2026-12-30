@@ -5,7 +5,7 @@
         <!-- Couleur de fond du splash -->
         <item name="windowSplashScreenBackground">@color/launch_background</item>
         <!-- Icône splash -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
         <!-- Désactiver animation -->
         <item name="windowSplashScreenAnimationDuration">0</item>
         <!-- Thème après splash -->
@@ -17,6 +17,6 @@
     </style>
     <!-- Thème principal de l'app -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <item name="android:windowBackground">@color/launch_background</item>
     </style>
 </resources>

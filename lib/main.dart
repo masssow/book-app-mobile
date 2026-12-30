@@ -82,12 +82,8 @@ class MuslimBookApp extends StatelessWidget {
           future: StorageService.getHasSeenOnboarding(),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return const Scaffold(
-                backgroundColor: AppTheme.background,
-                body: Center(
-                  child: CircularProgressIndicator(color: AppTheme.gold),
-                ),
-              );
+              // Même fond que l'écran de lancement : pas de clignotement.
+              return const Scaffold();
             }
             return snapshot.data! ? const HomePage() : const OnboardingPage();
           },

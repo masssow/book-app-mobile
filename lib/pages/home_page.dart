@@ -2,10 +2,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/route_observer.dart';
+import '../widgets/app_drawer.dart';
+import '../widgets/home_card.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
 import '../data/chapters_es.dart';
@@ -13,8 +16,6 @@ import '../l10n/ui_strings_es.dart';
 import 'chapter_list_page.dart';
 import 'learning_page.dart';
 import 'nafilas_list_page.dart';
-import 'about_page.dart' as about;
-import 'contact_page.dart' as contact;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,14 +25,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with RouteAware {
-  String? lastFile;
-  String? lastTitle;
-  int? lastIndex;
+  LastRead? _lastRead;
+  int _readCount = 0;
+  DateTime? _ramadanStart;
 
   @override
   void initState() {
     super.initState();
-    _loadLastRead();
+    _loadProgress();
   }
 
   @override
@@ -48,442 +49,272 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   @override
-  void didPopNext() => _loadLastRead();
+  void didPopNext() => _loadProgress();
 
-  Future<void> _loadLastRead() async {
+  Future<void> _loadProgress() async {
     final lastRead = await StorageService.getLastRead();
+    final read = await StorageService.getReadChapters();
+    final ramadanStart = await StorageService.getRamadanStartDate();
+    if (!mounted) return;
+    setState(() {
+      _lastRead = lastRead;
+      _readCount = read.length;
+      _ramadanStart = ramadanStart;
+    });
+  }
 
-    if (lastRead != null && mounted) {
-      setState(() {
-        lastFile = lastRead.file;
-        lastTitle = lastRead.title;
-        lastIndex = lastRead.index;
-      });
-    }
+  void _open(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   @override
   Widget build(BuildContext context) {
-    final locale = context.watch<LocaleController>();
-    final isSpanish = locale.isSpanish;
+    final isSpanish = context.watch<LocaleController>().isSpanish;
     final chapters = isSpanish ? chapterListEs : chapterList;
 
+    // Sélecteur de langue espagnol masqué : contenu pas encore relu par le
+    // traducteur. La logique LocaleController reste en place, la langue par
+    // défaut étant 'fr' pour tous les utilisateurs.
     return Scaffold(
-      drawer: _buildDrawer(context, isSpanish, chapters),
+      drawer: const AppDrawer(),
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(tr(isSpanish, 'home_title', 'Mon Livre')),
-        // Sélecteur de langue espagnol masqué : contenu pas encore relu par
-        // le traducteur. La logique LocaleController reste en place,
-        // `locale` par défaut sur 'fr' pour tous les utilisateurs.
+        iconTheme: const IconThemeData(color: Colors.white, size: 28),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: 0.35,
-            child: Image.asset('assets/images/bg_home.jpg', fit: BoxFit.cover),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.fromRGBO(13, 31, 28, 0.55),
-                  Color.fromRGBO(13, 31, 28, 0.85),
-                  AppTheme.background,
-                ],
-                stops: [0.0, 0.6, 1.0],
+      body: SingleChildScrollView(
+        child: Stack(
+          children: [
+            const _HomeBackground(),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                // Laisse le visage dégagé au-dessus du titre.
+                MediaQuery.sizeOf(context).width * 0.62,
+                20,
+                24 + MediaQuery.paddingOf(context).bottom,
               ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  /// --- CONTENU HAUT (légèrement au-dessus du centre) ---
-                  Expanded(
-                    child: Align(
-                      alignment: const Alignment(0, -0.2),
-                      // -0.2 = légèrement au-dessus du centre
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'KHOURATOUL AYNI',
-                            style: TextStyle(
-                              color: AppTheme.gold,
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontStyle: FontStyle.italic,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            tr(
-                              isSpanish,
-                              'home_treatise_line',
-                              'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke (1918 - 1991).',
-                            ),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 15,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            tr(
-                              isSpanish,
-                              'home_translation_credit',
-                              'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
-                            ),
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  /// --- BOUTON BAS ---
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.gold,
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    onPressed: () {
-                      if (lastFile != null &&
-                          lastTitle != null &&
-                          lastIndex != null) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (_) => ReaderPage(
-                                  file: lastFile!,
-                                  title: lastTitle!,
-                                  chapters: chapters,
-                                  index: lastIndex!,
-                                ),
-                          ),
-                        );
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ChapterListPage(),
-                          ),
-                        );
-                      }
-                    },
-                    child: Text(
-                      (lastFile != null &&
-                              lastTitle != null &&
-                              lastIndex != null)
-                          ? tr(isSpanish, 'home_continue_reading', 'Continuer la lecture')
-                          : tr(isSpanish, 'home_start_reading', 'Commencer la lecture'),
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                  ),
+                  _HomeTitle(isSpanish: isSpanish),
                   const SizedBox(height: 24),
+                  _buildReadingCard(isSpanish, chapters),
+                  const SizedBox(height: 12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: HomeCard(
+                            vertical: true,
+                            icon: Icons.auto_stories_rounded,
+                            title: tr(
+                              isSpanish,
+                              'drawer_chapters',
+                              'Chapitres',
+                            ),
+                            subtitle: tr(
+                              isSpanish,
+                              'home_chapters_hint',
+                              'Parcourir tout le livre',
+                            ),
+                            onTap: () => _open(const ChapterListPage()),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: _buildLearningCard(isSpanish)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildNafilasCard(isSpanish),
+                  const SizedBox(height: 28),
+                  Text(
+                    tr(
+                      isSpanish,
+                      'home_translation_credit',
+                      'TRADUIT DU WOLOFAL PAR LA DAHIRA\nSAFÎNATOUL-AMAN DES ENSEIGNANTS DE KAOLACK',
+                    ),
+                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildDrawer(
-    BuildContext context,
-    bool isSpanish,
-    List<Map<String, String>> chapters,
-  ) {
-    return Drawer(
-      backgroundColor: AppTheme.drawerBackground,
-      child: Column(
-        children: [
-          Align(
-            alignment: Alignment.topRight,
-            child: IconButton(
-              icon: const Icon(Icons.close_rounded, color: AppTheme.darkGold),
-              onPressed: () => Navigator.pop(context),
+  Widget _buildReadingCard(bool isSpanish, List<Map<String, String>> chapters) {
+    final lastRead = _lastRead;
+    if (lastRead == null || lastRead.index >= chapters.length) {
+      return HomeCard(
+        filled: true,
+        icon: Icons.menu_book_rounded,
+        title: tr(isSpanish, 'home_start_reading', 'Commencer la lecture'),
+        subtitle: chapters.first['title']!,
+        onTap: () => _open(const ChapterListPage()),
+      );
+    }
+
+    final chapter = chapters[lastRead.index];
+    return HomeCard(
+      filled: true,
+      icon: Icons.menu_book_rounded,
+      title: tr(isSpanish, 'home_continue_reading', 'Continuer la lecture'),
+      subtitle: chapter['title']!,
+      progress: _readCount / chapters.length,
+      detail:
+          '$_readCount / ${chapters.length} ${tr(isSpanish, 'home_chapters_read', 'chapitres lus')}',
+      onTap:
+          () => _open(
+            ReaderPage(
+              file: chapter['file']!,
+              title: chapter['title']!,
+              chapters: chapters,
+              index: lastRead.index,
             ),
           ),
-          DrawerHeader(
-            decoration: const BoxDecoration(color: Colors.transparent),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                tr(isSpanish, 'menu', 'Menu'),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkGold,
-                ),
+    );
+  }
+
+  Widget _buildLearningCard(bool isSpanish) {
+    final items = context.watch<LearningController>().items.values;
+    final learned = items.where((item) => item.learned).length;
+
+    return HomeCard(
+      vertical: true,
+      icon: Icons.workspace_premium_rounded,
+      title: tr(isSpanish, 'drawer_learning', 'Ma Pratique'),
+      subtitle:
+          items.isEmpty
+              ? tr(
+                isSpanish,
+                'home_learning_hint',
+                'Vos invocations à apprendre',
+              )
+              : '$learned / ${items.length} ${tr(isSpanish, 'home_learned', 'apprises')}',
+      onTap: () => _open(const LearningPage()),
+    );
+  }
+
+  Widget _buildNafilasCard(bool isSpanish) {
+    final start = _ramadanStart;
+    // Une date de l'an dernier n'a plus d'intérêt : on réaffiche l'invitation.
+    final isCurrent =
+        start != null &&
+        DateTime.now().isBefore(start.add(const Duration(days: 30)));
+
+    return HomeCard(
+      icon: Icons.nightlight_round,
+      title: tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
+      subtitle:
+          isCurrent
+              ? '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${start.day}/${start.month}/${start.year}'
+              : tr(
+                isSpanish,
+                'home_nafilas_hint',
+                'Une prière pour chaque nuit, avec un rappel le soir',
               ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                _ChaptersSection(
-                  isSpanish: isSpanish,
-                  chapters: chapters,
-                  onChapterTap: (i, chapter) {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder:
-                            (_) => ReaderPage(
-                              file: chapter['file']!,
-                              title: chapter['title']!,
-                              chapters: chapters,
-                              index: i,
-                            ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                ListTile(
-                  leading: const Icon(
-                    Icons.workspace_premium_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  title: Text(
-                    tr(isSpanish, 'drawer_learning', 'Ma Pratique'),
-                    style: const TextStyle(
-                      color: AppTheme.drawerText,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LearningPage(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.nightlight_round,
-                    color: AppTheme.darkGold,
-                  ),
-                  title: Text(
-                    tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
-                    style: const TextStyle(
-                      color: AppTheme.drawerText,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const NafilasListPage(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.info_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  title: Text(
-                    tr(isSpanish, 'drawer_about', 'À propos'),
-                    style: const TextStyle(
-                      color: AppTheme.drawerText,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const about.AboutPage(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.alternate_email_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  title: Text(
-                    tr(isSpanish, 'drawer_contact', 'Contact'),
-                    style: const TextStyle(
-                      color: AppTheme.drawerText,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.darkGold,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const contact.ContactPage(),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      onTap: () => _open(const NafilasListPage()),
     );
   }
 }
 
-class _FlagButton extends StatelessWidget {
-  final String emoji;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FlagButton({
-    required this.emoji,
-    required this.selected,
-    required this.onTap,
-  });
+/// Photo de l'auteur, non retouchée, en arrière-plan du haut de l'écran :
+/// un voile sombre la fond dans l'app et garde les textes lisibles.
+class _HomeBackground extends StatelessWidget {
+  const _HomeBackground();
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: selected ? AppTheme.gold : Colors.transparent,
-            width: 2,
-          ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AspectRatio(
+        // Proportions de la photo : elle remplit la largeur sans être agrandie
+        // davantage, car sa définition est faible.
+        aspectRatio: 812 / 992,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              // Évite un filet clair sous le voile (arrondi de pixels).
+              bottom: 2,
+              child: Image.asset(
+                'assets/images/cheikh_image_fondV2.png',
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                semanticLabel: 'Cheikh Abo Madyana Shouhaïbou Mbacké',
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x990D1F1C),
+                    Color(0x660D1F1C),
+                    Color(0xD90D1F1C),
+                    AppTheme.background,
+                  ],
+                  stops: [0, 0.3, 0.62, 0.95],
+                ),
+              ),
+            ),
+          ],
         ),
-        child: Text(emoji, style: const TextStyle(fontSize: 18)),
       ),
     );
   }
 }
 
-/// Section "Chapitres" du drawer, avec une icône d'expansion dont le sens
-/// (bas replié / haut déplié) est géré explicitement pour éviter le rendu
-/// incohérent de l'icône par défaut d'ExpansionTile en Material 3.
-class _ChaptersSection extends StatefulWidget {
+class _HomeTitle extends StatelessWidget {
   final bool isSpanish;
-  final List<Map<String, String>> chapters;
-  final void Function(int index, Map<String, String> chapter) onChapterTap;
 
-  const _ChaptersSection({
-    required this.isSpanish,
-    required this.chapters,
-    required this.onChapterTap,
-  });
-
-  @override
-  State<_ChaptersSection> createState() => _ChaptersSectionState();
-}
-
-class _ChaptersSectionState extends State<_ChaptersSection> {
-  bool _expanded = false;
+  const _HomeTitle({required this.isSpanish});
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          leading: const Icon(
-            Icons.auto_stories_rounded,
-            color: AppTheme.darkGold,
-          ),
-          title: Text(
-            tr(widget.isSpanish, 'drawer_chapters', 'Chapitres'),
-            style: const TextStyle(
-              color: AppTheme.drawerText,
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
+        const FittedBox(
+          child: Text(
+            'KHOURATOUL AYNI',
+            style: TextStyle(
+              color: AppTheme.gold,
+              fontFamily: AppTheme.titleFont,
+              fontSize: 36,
+              letterSpacing: 1.5,
+              shadows: [Shadow(color: Colors.black87, blurRadius: 12)],
             ),
           ),
-          trailing: AnimatedRotation(
-            turns: _expanded ? 0.25 : 0,
-            duration: const Duration(milliseconds: 200),
-            child: const Icon(
-              Icons.chevron_right_rounded,
-              color: AppTheme.darkGold,
-            ),
-          ),
-          onTap: () => setState(() => _expanded = !_expanded),
         ),
-        if (_expanded)
-          ...widget.chapters.asMap().entries.map((entry) {
-            final i = entry.key;
-            final chapter = entry.value;
-
-            return ListTile(
-              dense: true,
-              leading: const Icon(
-                Icons.bookmark_border_rounded,
-                color: AppTheme.darkGold,
-                size: 20,
-              ),
-              title: Text(
-                chapter['title']!,
-                style: const TextStyle(
-                  color: AppTheme.drawerText,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              onTap: () => widget.onChapterTap(i, chapter),
-            );
-          }),
+        const SizedBox(height: 4),
+        Text(
+          tr(isSpanish, 'home_tagline', 'Conseil à un ami'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 19,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          tr(
+            isSpanish,
+            'home_treatise_line',
+            'Traité Soufi et de Jurisprudence\nPar Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
+          ),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            height: 1.4,
+          ),
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
