@@ -30,7 +30,7 @@ final Map<String, String> uiStringsEs = {
   'home_treatise_line':
       'Tratado Sufí y de Jurisprudencia\nPor Cheikh Abo Madyana Shouhaïbou Mbacke\n(1918 - 1991)',
   'home_translation_credit':
-      'TRADUCIDO DEL WOLOFAL POR EL DAHIRA\nSAFÎNATOUL-AMAN DE LOS DOCENTES DE KAOLACK',
+      'TRADUCIDO POR NOUROUL HOUDA ÉDITIONS\nDE LA VERSIÓN FRANCESA DE SAFÎNATOUL-AMAN',
 
   // Réglages
   'settings_title': 'Ajustes',
