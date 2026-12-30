@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -174,6 +175,30 @@ class StorageService {
       await prefs.remove(_ramadanStartKey);
     } catch (e) {
       log('StorageService.clearRamadanStartDate failed: $e');
+    }
+  }
+
+  // -------- Thème --------
+
+  static const _themeModeKey = 'theme_mode';
+
+  static Future<void> saveThemeMode(ThemeMode mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_themeModeKey, mode.name);
+    } catch (e) {
+      log('StorageService.saveThemeMode failed: $e');
+    }
+  }
+
+  static Future<ThemeMode> getThemeMode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return ThemeMode.values.asNameMap()[prefs.getString(_themeModeKey)] ??
+          ThemeMode.dark;
+    } catch (e) {
+      log('StorageService.getThemeMode failed: $e');
+      return ThemeMode.dark;
     }
   }
 

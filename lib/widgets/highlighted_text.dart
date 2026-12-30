@@ -22,7 +22,7 @@ class HighlightedText extends StatelessWidget {
 
   static final _quotedPattern = RegExp(r'[«"][^»"]+[»"]');
 
-  static List<TextSpan> _highlightSpans(String line) {
+  static List<TextSpan> _highlightSpans(String line, Color gold) {
     final spans = <TextSpan>[];
     var lastEnd = 0;
 
@@ -33,8 +33,8 @@ class HighlightedText extends StatelessWidget {
       spans.add(
         TextSpan(
           text: match.group(0),
-          style: const TextStyle(
-            color: AppTheme.gold,
+          style: TextStyle(
+            color: gold,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -49,15 +49,18 @@ class HighlightedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final resolvedBase =
-        baseStyle ?? const TextStyle(color: AppTheme.textPrimary, height: 1.5);
+        baseStyle ?? TextStyle(color: colors.text, height: 1.5);
     final style = strikethrough
         ? resolvedBase.copyWith(decoration: TextDecoration.lineThrough)
         : resolvedBase;
     final lines = text.split('\n');
 
     if (lines.length == 1) {
-      return RichText(text: TextSpan(style: style, children: _highlightSpans(text)));
+      return Text.rich(
+        TextSpan(style: style, children: _highlightSpans(text, colors.gold)),
+      );
     }
 
     return Column(
@@ -65,18 +68,20 @@ class HighlightedText extends StatelessWidget {
       children: [
         for (var i = 0; i < lines.length; i++) ...[
           if (i > 0) const SizedBox(height: 4),
-          _buildLine(lines[i], style),
+          _buildLine(lines[i], style, colors),
         ],
       ],
     );
   }
 
-  Widget _buildLine(String line, TextStyle style) {
+  Widget _buildLine(String line, TextStyle style, AppColors colors) {
     final trimmed = line.trimLeft();
     final isBullet = trimmed.startsWith('- ');
 
     if (!isBullet) {
-      return RichText(text: TextSpan(style: style, children: _highlightSpans(line)));
+      return Text.rich(
+        TextSpan(style: style, children: _highlightSpans(line, colors.gold)),
+      );
     }
 
     final content = trimmed.substring(2);
@@ -85,10 +90,13 @@ class HighlightedText extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('•  ', style: style.copyWith(color: AppTheme.darkGold)),
+          Text('•  ', style: style.copyWith(color: colors.title)),
           Expanded(
-            child: RichText(
-              text: TextSpan(style: style, children: _highlightSpans(content)),
+            child: Text.rich(
+              TextSpan(
+                style: style,
+                children: _highlightSpans(content, colors.gold),
+              ),
             ),
           ),
         ],

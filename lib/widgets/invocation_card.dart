@@ -6,8 +6,10 @@ import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../data/invocations.dart';
 import '../l10n/ui_strings_es.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import 'highlighted_text.dart';
+import 'soft_motion.dart';
 
 /// Carte affichant une invocation (titre + texte surligné) avec un bouton
 /// dédié pour l'ajouter à "Ma Pratique". Si l'entrée a des enfants
@@ -36,12 +38,12 @@ class _InvocationCardState extends State<InvocationCard> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(12),
         border:
             isSalawat
                 ? Border(
-                  left: BorderSide(color: AppTheme.accentGreenLight, width: 3),
+                  left: BorderSide(color: context.colors.heading, width: 3),
                 )
                 : null,
       ),
@@ -65,7 +67,7 @@ class _InvocationCardState extends State<InvocationCard> {
                   children: [
                     Icon(
                       _expanded ? Icons.expand_less : Icons.expand_more,
-                      color: AppTheme.darkGold,
+                      color: context.colors.title,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -76,16 +78,17 @@ class _InvocationCardState extends State<InvocationCard> {
                           : (_expanded
                               ? 'Masquer les ${entry.children.length} invocations'
                               : 'Voir les ${entry.children.length} invocations'),
-                      style: const TextStyle(
-                        color: AppTheme.darkGold,
+                      style: TextStyle(
+                        color: context.colors.title,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (_expanded)
-                Padding(
+              SoftExpand(
+                expanded: _expanded,
+                child: Padding(
                   padding: const EdgeInsets.only(left: 12, top: 8),
                   child: Column(
                     children: [
@@ -94,7 +97,7 @@ class _InvocationCardState extends State<InvocationCard> {
                         Container(
                           decoration: BoxDecoration(
                             border: Border(
-                              left: BorderSide(color: AppTheme.darkGold.withValues(alpha: 0.4), width: 2),
+                              left: BorderSide(color: context.colors.title.withValues(alpha: 0.4), width: 2),
                             ),
                           ),
                           padding: const EdgeInsets.only(left: 10),
@@ -109,6 +112,7 @@ class _InvocationCardState extends State<InvocationCard> {
                     ],
                   ),
                 ),
+              ),
             ],
           ],
         ),
@@ -148,18 +152,18 @@ class _InvocationTile extends StatelessWidget {
                   Row(
                     children: [
                       if (isSalawat) ...[
-                        const Icon(
+                        Icon(
                           Icons.star_rounded,
                           size: 14,
-                          color: AppTheme.accentGreenLight,
+                          color: context.colors.heading,
                         ),
                         const SizedBox(width: 4),
                       ],
                       Flexible(
                         child: Text(
                           title,
-                          style: const TextStyle(
-                            color: AppTheme.gold,
+                          style: TextStyle(
+                            color: context.colors.gold,
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -175,9 +179,16 @@ class _InvocationTile extends StatelessWidget {
             const SizedBox(width: 8),
             IconButton(
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              icon: Icon(
+              icon: AnimatedSwitcher(
+                duration: AppMotion.fast,
+                transitionBuilder:
+                    (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                child: Icon(
+                key: ValueKey(tracked),
                 tracked ? Icons.bookmark : Icons.bookmark_add_outlined,
-                color: tracked ? AppTheme.gold : AppTheme.textSecondary,
+                color: tracked ? context.colors.gold : context.colors.textSecondary,
+              ),
               ),
               tooltip: tr(
                 isSpanish,

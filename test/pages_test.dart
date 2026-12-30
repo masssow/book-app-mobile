@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ax_reader/controllers/learning_controller.dart';
 import 'package:ax_reader/controllers/locale_controller.dart';
+import 'package:ax_reader/controllers/settings_controller.dart';
 import 'package:ax_reader/pages/chapter_list_page.dart';
 import 'package:ax_reader/pages/home_page.dart';
 import 'package:ax_reader/pages/learning_page.dart';
@@ -32,6 +33,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: learning),
           ChangeNotifierProvider(create: (_) => LocaleController()),
+    ChangeNotifierProvider(create: (_) => SettingsController()),
         ],
         child: MaterialApp(
           navigatorObservers: [routeObserver],

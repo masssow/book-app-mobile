@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../controllers/learning_controller.dart';
 import '../controllers/locale_controller.dart';
+import '../controllers/settings_controller.dart';
 import '../data/chapter_invocations/registry.dart';
 import '../data/chapter_invocations/registry_es.dart';
 import '../data/invocations.dart';
@@ -17,6 +18,7 @@ import '../theme/app_theme.dart';
 import '../utils/html_text.dart';
 import '../widgets/invocation_card.dart';
 import '../widgets/practice_illustration.dart';
+import '../widgets/reading_text_scale.dart';
 
 /// Nombre de chapitres lus avant de proposer une notation de l'app.
 const _kReviewPromptThreshold = 3;
@@ -41,18 +43,13 @@ class ReaderPage extends StatefulWidget {
 
 class _ReaderPageState extends State<ReaderPage> {
   String content = '';
-  double fontScale = 1.0;
   bool isSpanish = false;
-
-  static const double _minScale = 0.85;
-  static const double _maxScale = 1.5;
 
   @override
   void initState() {
     super.initState();
     isSpanish = context.read<LocaleController>().isSpanish;
     _loadHtml();
-    _loadFontScale();
 
     // Sauvegarde position lecture
     StorageService.saveLastRead(
@@ -87,7 +84,6 @@ class _ReaderPageState extends State<ReaderPage> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        backgroundColor: AppTheme.background,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -100,7 +96,7 @@ class _ReaderPageState extends State<ReaderPage> {
                   "Merci d'utiliser Khouratoul Ayni ! Un avis nous aiderait beaucoup. Diereudieuf Mouride !",
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4),
+                style: TextStyle(color: context.colors.text, fontSize: 16, height: 1.4),
               ),
               const SizedBox(height: 24),
               ElevatedButton(
@@ -130,7 +126,7 @@ class _ReaderPageState extends State<ReaderPage> {
                 onPressed: () => Navigator.pop(dialogContext),
                 child: Text(
                   tr(isSpanish, 'review_prompt_later', 'Plus tard'),
-                  style: const TextStyle(color: AppTheme.textSecondary),
+                  style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
             ],
@@ -138,17 +134,6 @@ class _ReaderPageState extends State<ReaderPage> {
         ),
       ),
     );
-  }
-
-  Future<void> _loadFontScale() async {
-    final scale = await StorageService.getFontScale();
-    if (mounted) setState(() => fontScale = scale);
-  }
-
-  void _changeFontScale(double delta) {
-    final newScale = (fontScale + delta).clamp(_minScale, _maxScale);
-    setState(() => fontScale = newScale);
-    StorageService.saveFontScale(newScale);
   }
 
   Future<void> _loadHtml() async {
@@ -223,7 +208,6 @@ class _ReaderPageState extends State<ReaderPage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            backgroundColor: Colors.white.withValues(alpha: 0.95),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -231,10 +215,10 @@ class _ReaderPageState extends State<ReaderPage> {
                 children: [
                   Text(
                     tr(isSpanish, 'reader_add_to_learning_title', 'Ajouter à Ma Pratique ?'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.background,
+                      color: context.colors.text,
                     ),
                   ),
                   if (groupTitle != null) ...[
@@ -242,10 +226,10 @@ class _ReaderPageState extends State<ReaderPage> {
                     Text(
                       groupTitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontStyle: FontStyle.italic,
-                        color: AppTheme.background,
+                        color: context.colors.text,
                       ),
                     ),
                   ],
@@ -307,6 +291,10 @@ class _ReaderPageState extends State<ReaderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final settings = context.watch<SettingsController>();
+    final fontScale = settings.textScale;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title, style: const TextStyle(fontSize: 18)),
@@ -315,13 +303,17 @@ class _ReaderPageState extends State<ReaderPage> {
             icon: const Icon(Icons.text_decrease_rounded),
             tooltip: tr(isSpanish, 'reader_shrink_text', 'Réduire le texte'),
             onPressed:
-                fontScale > _minScale ? () => _changeFontScale(-0.1) : null,
+                fontScale > SettingsController.minTextScale
+                    ? () => settings.setTextScale(fontScale - 0.1)
+                    : null,
           ),
           IconButton(
             icon: const Icon(Icons.text_increase_rounded),
             tooltip: tr(isSpanish, 'reader_grow_text', 'Agrandir le texte'),
             onPressed:
-                fontScale < _maxScale ? () => _changeFontScale(0.1) : null,
+                fontScale < SettingsController.maxTextScale
+                    ? () => settings.setTextScale(fontScale + 0.1)
+                    : null,
           ),
         ],
       ),
@@ -351,7 +343,9 @@ class _ReaderPageState extends State<ReaderPage> {
                     Expanded(
                       child:
                           widget.file == '31.invocations'
-                              ? _buildInvocationCards(isSpanish)
+                              ? ReadingTextScale(
+                                child: _buildInvocationCards(isSpanish),
+                              )
                               : SingleChildScrollView(
                         child: Html(
                           data: content,
@@ -383,7 +377,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                   child: Text(
                                     displayText,
                                     style: TextStyle(
-                                      color: AppTheme.gold,
+                                      color: colors.gold,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14 * fontScale,
                                       decoration:
@@ -417,7 +411,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                       context.element!.innerHtml,
                                     ),
                                     style: TextStyle(
-                                      color: AppTheme.rouge,
+                                      color: colors.rouge,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14 * fontScale,
                                     ),
@@ -449,7 +443,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                   child: Text(
                                     displayText,
                                     style: TextStyle(
-                                      color: AppTheme.gold,
+                                      color: colors.gold,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14 * fontScale,
                                       decoration:
@@ -462,47 +456,47 @@ class _ReaderPageState extends State<ReaderPage> {
                           ],
                           style: {
                             "h1": Style(
-                              color: AppTheme.accentGreenLight,
+                              color: colors.heading,
                               fontFamily: AppTheme.titleFont,
                               fontSize: FontSize(26 * fontScale),
                               fontWeight: FontWeight.bold,
                               textAlign: TextAlign.center,
                             ),
                             "h2": Style(
-                              color: AppTheme.accentGreen,
+                              color: colors.subheading,
                               fontSize: FontSize(20 * fontScale),
                               fontWeight: FontWeight.w600,
                             ),
                             "b": Style(
-                              color: AppTheme.gold,
+                              color: colors.gold,
                               fontWeight: FontWeight.bold,
                               fontSize: FontSize(14 * fontScale),
                             ),
                             "b.rouge": Style(
-                              color: AppTheme.rouge,
+                              color: colors.rouge,
                               fontWeight: FontWeight.bold,
                               fontSize: FontSize(14 * fontScale),
                             ),
                             "p": Style(
-                              color: AppTheme.textPrimary,
+                              color: colors.text,
                               fontSize: FontSize(14 * fontScale),
-                              lineHeight: LineHeight(1.5),
+                              lineHeight: const LineHeight(1.5),
                             ),
                             "ul": Style(
-                              color: AppTheme.textPrimary,
+                              color: colors.text,
                               fontSize: FontSize(14 * fontScale),
-                              lineHeight: LineHeight(1.5),
+                              lineHeight: const LineHeight(1.5),
                               margin: Margins.only(top: 6, bottom: 6),
                               padding: HtmlPaddings.only(left: 8),
                             ),
                             "li": Style(
-                              color: AppTheme.textPrimary,
+                              color: colors.text,
                               fontSize: FontSize(14 * fontScale),
-                              lineHeight: LineHeight(1.4),
+                              lineHeight: const LineHeight(1.4),
                             ),
                             "body": Style(
                               fontSize: FontSize(14 * fontScale),
-                              color: AppTheme.textPrimary,
+                              color: colors.text,
                             ),
                           },
                         ),
@@ -563,13 +557,13 @@ class _NavButton extends StatelessWidget {
       Icon(
         icon,
         size: 13,
-        color: enabled ? AppTheme.gold : Colors.white24,
+        color: enabled ? context.colors.gold : context.colors.textFaint,
       ),
       const SizedBox(width: 6),
       Text(
         label,
         style: TextStyle(
-          color: enabled ? AppTheme.gold : Colors.white24,
+          color: enabled ? context.colors.gold : context.colors.textFaint,
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -582,7 +576,7 @@ class _NavButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         minimumSize: const Size(0, 0),
         side: BorderSide(
-          color: enabled ? AppTheme.darkGold : Colors.white24,
+          color: enabled ? context.colors.title : context.colors.textFaint,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),

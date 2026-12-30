@@ -36,9 +36,9 @@ class ContactPage extends StatelessWidget {
                 'contact_intro',
                 'Nous sommes à votre écoute pour toute remarque, suggestion ou partenariat.',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: Colors.white,
+                color: context.colors.text,
                 height: 1.4,
               ),
             ),
@@ -47,9 +47,9 @@ class ContactPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _ContactButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.email_outlined,
-                    color: AppTheme.gold,
+                    color: context.colors.gold,
                     size: 32,
                   ),
                   label: tr(isSpanish, 'contact_email', 'Email'),
@@ -79,8 +79,8 @@ class ContactPage extends StatelessWidget {
                     'contact_privacy_policy',
                     'Politique de confidentialité',
                   ),
-                  style: const TextStyle(
-                    color: AppTheme.gold,
+                  style: TextStyle(
+                    color: context.colors.gold,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -107,7 +107,7 @@ class _ContactButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: context.colors.card,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -121,7 +121,7 @@ class _ContactButton extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(color: context.colors.text, fontSize: 14),
               ),
             ],
           ),

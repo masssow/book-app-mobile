@@ -10,8 +10,10 @@ import '../data/chapters_es.dart';
 import '../l10n/ui_strings_es.dart';
 import '../reader/reader_page.dart';
 import '../services/storage_service.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../widgets/highlighted_text.dart';
+import '../widgets/reading_text_scale.dart';
 
 class LearningPage extends StatelessWidget {
   const LearningPage({super.key});
@@ -40,7 +42,7 @@ class LearningPage extends StatelessWidget {
                         'Touchez un passage en doré dans un chapitre pour l\'ajouter ici.',
                   ),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppTheme.textSecondary),
+                  style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
             );
@@ -56,8 +58,8 @@ class LearningPage extends StatelessWidget {
                   isSpanish
                       ? '$learnedCount / ${entries.length} prácticas realizadas/aprendidas'
                       : '$learnedCount / ${entries.length} pratiques réalisées/apprises',
-                  style: const TextStyle(
-                    color: AppTheme.darkGold,
+                  style: TextStyle(
+                    color: context.colors.title,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -145,7 +147,7 @@ class _LearningTileState extends State<_LearningTile> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -155,14 +157,18 @@ class _LearningTileState extends State<_LearningTile> {
           children: [
             Checkbox(
               value: item.learned,
-              activeColor: AppTheme.gold,
+              activeColor: context.colors.gold,
               onChanged: (_) => controller.toggleLearned(id),
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  isLong && !_expanded
+                  AnimatedSize(
+                    duration: AppMotion.medium,
+                    curve: AppMotion.curve,
+                    alignment: Alignment.topCenter,
+                    child: isLong && !_expanded
                       ? ClipRect(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxHeight: 90),
@@ -173,6 +179,7 @@ class _LearningTileState extends State<_LearningTile> {
                         ),
                       )
                       : _InvocationText(item: item),
+                  ),
                   if (isLong)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -182,8 +189,8 @@ class _LearningTileState extends State<_LearningTile> {
                           _expanded
                               ? (isSpanish ? 'Ver menos' : 'Voir moins')
                               : (isSpanish ? 'Ver más' : 'Voir plus'),
-                          style: const TextStyle(
-                            color: AppTheme.accentGreenLight,
+                          style: TextStyle(
+                            color: context.colors.heading,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -199,7 +206,7 @@ class _LearningTileState extends State<_LearningTile> {
                         isSpanish
                             ? 'Recitaciones: ${item.count}'
                             : 'Récitations : ${item.count}',
-                        style: const TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(color: context.colors.textSecondary),
                       ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -210,9 +217,9 @@ class _LearningTileState extends State<_LearningTile> {
                                 minWidth: 44,
                                 minHeight: 44,
                               ),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.menu_book_rounded,
-                                color: AppTheme.gold,
+                                color: context.colors.gold,
                               ),
                               onPressed: () => _openSourceChapter(context),
                               tooltip:
@@ -225,9 +232,9 @@ class _LearningTileState extends State<_LearningTile> {
                               minWidth: 44,
                               minHeight: 44,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.add_circle_outline,
-                              color: AppTheme.gold,
+                              color: context.colors.gold,
                             ),
                             onPressed: () => controller.incrementCount(id),
                             tooltip:
@@ -240,9 +247,9 @@ class _LearningTileState extends State<_LearningTile> {
                               minWidth: 44,
                               minHeight: 44,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.refresh,
-                              color: AppTheme.textSecondary,
+                              color: context.colors.textSecondary,
                             ),
                             onPressed: () => controller.resetCount(id),
                             tooltip:
@@ -255,9 +262,9 @@ class _LearningTileState extends State<_LearningTile> {
                               minWidth: 44,
                               minHeight: 44,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline,
-                              color: AppTheme.textSecondary,
+                              color: context.colors.textSecondary,
                             ),
                             onPressed: () => controller.removeInvocation(id),
                             tooltip: isSpanish ? 'Quitar' : 'Retirer',
@@ -292,13 +299,16 @@ class _InvocationText extends StatelessWidget {
   const _InvocationText({required this.item});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ReadingTextScale(child: _buildText(context));
+
+  Widget _buildText(BuildContext context) {
     final html = item.html;
     if (html == null || html.isEmpty) {
       return HighlightedText(
         text: item.text,
-        baseStyle: const TextStyle(
-          color: Colors.white,
+        baseStyle: TextStyle(
+          color: context.colors.text,
           fontWeight: FontWeight.w600,
         ),
         strikethrough: item.learned,
@@ -311,13 +321,13 @@ class _InvocationText extends StatelessWidget {
         "body": Style(
           margin: Margins.zero,
           padding: HtmlPaddings.zero,
-          color: Colors.white,
+          color: context.colors.text,
           fontWeight: FontWeight.w600,
           textDecoration: item.learned ? TextDecoration.lineThrough : null,
         ),
-        "b": Style(color: AppTheme.gold, fontWeight: FontWeight.bold),
+        "b": Style(color: context.colors.gold, fontWeight: FontWeight.bold),
         "b.rouge": Style(
-          color: AppTheme.rouge,
+          color: context.colors.rouge,
           fontWeight: FontWeight.bold,
         ),
       },

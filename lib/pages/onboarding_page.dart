@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/storage_service.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
 import 'home_page.dart';
 
@@ -75,7 +76,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final isLast = _page == _slides.length - 1;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -83,9 +83,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
               alignment: Alignment.topRight,
               child: TextButton(
                 onPressed: _finish,
-                child: const Text(
+                child: Text(
                   'Passer',
-                  style: TextStyle(color: AppTheme.textSecondary),
+                  style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
             ),
@@ -101,13 +101,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(slide.icon, size: 96, color: AppTheme.gold),
+                        Icon(slide.icon, size: 96, color: context.colors.gold),
                         const SizedBox(height: 32),
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppTheme.gold,
+                          style: TextStyle(
+                            color: context.colors.gold,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
@@ -116,8 +116,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
                             fontSize: 15,
                             height: 1.4,
                           ),
@@ -133,15 +133,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
               children: List.generate(_slides.length, (i) {
                 final selected = i == _page;
                 return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.fast,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: selected ? 10 : 7,
                   height: selected ? 10 : 7,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: selected
-                        ? AppTheme.gold
-                        : AppTheme.darkGold.withValues(alpha: 0.4),
+                        ? context.colors.gold
+                        : context.colors.title.withValues(alpha: 0.4),
                   ),
                 );
               }),
@@ -156,8 +156,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 onPressed: isLast
                     ? _finish
                     : () => _controller.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
+                          duration: AppMotion.slow,
+                          curve: AppMotion.curve,
                         ),
                 child: Text(
                   isLast ? 'Commencer' : 'Suivant',
