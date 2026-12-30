@@ -248,6 +248,29 @@ class StorageService {
     }
   }
 
+  // -------- Mise à jour (in_app_update) --------
+
+  static const _offeredUpdateKey = 'offered_update';
+
+  static Future<void> saveOfferedUpdate(int versionCode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_offeredUpdateKey, versionCode);
+    } catch (e) {
+      log('StorageService.saveOfferedUpdate failed: $e');
+    }
+  }
+
+  static Future<int?> getOfferedUpdate() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getInt(_offeredUpdateKey);
+    } catch (e) {
+      log('StorageService.getOfferedUpdate failed: $e');
+      return null;
+    }
+  }
+
   // -------- Notation (in_app_review) --------
 
   static const _chaptersReadCountKey = 'chapters_read_count';
