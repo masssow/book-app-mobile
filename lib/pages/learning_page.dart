@@ -12,6 +12,7 @@ import '../reader/reader_page.dart';
 import '../services/storage_service.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../utils/practice_title.dart';
 import '../widgets/highlighted_text.dart';
 import '../widgets/reading_text_scale.dart';
 
@@ -149,6 +150,7 @@ class _LearningTileState extends State<_LearningTile> {
     final item = widget.item;
     final isSpanish = widget.isSpanish;
     final isLong = item.text.length > _kLongTextThreshold;
+    final title = practiceTitle(item, isSpanish ? chapterListEs : chapterList);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -169,6 +171,18 @@ class _LearningTileState extends State<_LearningTile> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (title != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 6),
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: context.colors.heading,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _openSourceChapter(context),

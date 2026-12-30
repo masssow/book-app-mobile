@@ -8,13 +8,15 @@ import 'icon_medallion.dart';
 /// Bouton-carte de l'accueil. Toutes les cartes ont la même forme et la même
 /// bordure dorée ; [filled] (fond doré) est réservé à l'action principale et
 /// [progress] (0 à 1) y ajoute une barre de progression. [vertical] place
-/// l'icône au-dessus du texte, pour les cartes en demi-largeur.
+/// l'icône au-dessus du texte, pour les cartes en demi-largeur. [items]
+/// remplace [subtitle] par une courte liste, deux lignes au plus par élément.
 class HomeCard extends StatefulWidget {
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
   final String? detail;
+  final List<String> items;
   final double? progress;
   final bool filled;
   final bool vertical;
@@ -26,6 +28,7 @@ class HomeCard extends StatefulWidget {
     required this.subtitle,
     required this.onTap,
     this.detail,
+    this.items = const [],
     this.progress,
     this.filled = false,
     this.vertical = false,
@@ -127,14 +130,26 @@ class _HomeCardState extends State<HomeCard> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          widget.subtitle,
-          style: TextStyle(
-            color: _textColor,
-            fontSize: 14,
-            fontWeight: widget.filled ? FontWeight.w600 : null,
-          ),
-        ),
+        if (widget.items.isEmpty)
+          Text(
+            widget.subtitle,
+            style: TextStyle(
+              color: _textColor,
+              fontSize: 14,
+              fontWeight: widget.filled ? FontWeight.w600 : null,
+            ),
+          )
+        else
+          for (final item in widget.items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                '• $item',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: _textColor, fontSize: 13),
+              ),
+            ),
         if (widget.progress != null) ...[
           const SizedBox(height: 10),
           TweenAnimationBuilder(

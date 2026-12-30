@@ -239,6 +239,7 @@ class _InvocationTile extends StatelessWidget {
                         id,
                         text,
                         sourceFile: '31.invocations',
+                        title: title,
                       ),
             ),
           ],

@@ -233,6 +233,25 @@ class _ReaderPageState extends State<ReaderPage> {
   static List<dom.Element> _passagesIn(dom.Element element) =>
       _rootOf(element).querySelectorAll('b, span');
 
+  /// Titre le plus proche au-dessus du passage. Au chapitre des nafilas, les
+  /// nuits sont écrites en <b class="rouge"> et non en <h2>.
+  static String? _headingAbove(dom.Element passage) {
+    String? heading;
+    for (final element in _rootOf(
+      passage,
+    ).querySelectorAll('h1, h2, h3, b, span')) {
+      if (identical(element, passage)) break;
+      final isHeading = element.localName!.startsWith('h');
+      if (!isHeading && !_isRouge(element)) continue;
+      final text =
+          htmlFragmentToText(
+            element.innerHtml,
+          ).replaceFirst(RegExp(r'[\s:,]+$'), '').trim();
+      if (text.isNotEmpty) heading = text;
+    }
+    return heading;
+  }
+
   /// Passage demandé par Ma Pratique : celui touché à l'enregistrement, ou à
   /// défaut (entrée ancienne) le premier au même contenu. En dernier recours,
   /// celui qui a le même rang : les versions française et espagnole d'un
@@ -328,6 +347,7 @@ class _ReaderPageState extends State<ReaderPage> {
           html: passage.html,
           sourceFile: widget.file,
           sourcePosition: _passagesIn(element).indexOf(element),
+          title: passage.groupTitle ?? _headingAbove(element),
         );
 
     if (!mounted) return;

@@ -25,6 +25,7 @@ class LearningController extends ChangeNotifier {
     String? html,
     String? sourceFile,
     int? sourcePosition,
+    String? title,
   }) async {
     if (text.trim().isEmpty || _items.containsKey(id)) return;
     _items[id] = LearningItem(
@@ -34,6 +35,7 @@ class LearningController extends ChangeNotifier {
       html: html,
       sourceFile: sourceFile,
       sourcePosition: sourcePosition,
+      title: title,
     );
     await _persist();
   }

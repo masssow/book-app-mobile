@@ -314,6 +314,9 @@ class LearningItem {
   /// distingue deux passages au texte identique quand on y revient. Absent
   /// pour les cartes du chapitre 31 et les entrées antérieures à cet ajout.
   final int? sourcePosition;
+  /// Titre du livre le plus proche au-dessus du passage, pour le reconnaître
+  /// dans la liste. Absent pour les entrées antérieures à cet ajout.
+  final String? title;
 
   const LearningItem({
     required this.text,
@@ -322,6 +325,7 @@ class LearningItem {
     this.html,
     this.sourceFile,
     this.sourcePosition,
+    this.title,
   });
 
   LearningItem copyWith({bool? learned, int? count}) {
@@ -332,6 +336,7 @@ class LearningItem {
       html: html,
       sourceFile: sourceFile,
       sourcePosition: sourcePosition,
+      title: title,
     );
   }
 
@@ -342,6 +347,7 @@ class LearningItem {
         if (html != null) 'html': html,
         if (sourceFile != null) 'sourceFile': sourceFile,
         if (sourcePosition != null) 'sourcePosition': sourcePosition,
+        if (title != null) 'title': title,
       };
 
   factory LearningItem.fromJson(Map<String, dynamic> json) {
@@ -352,6 +358,7 @@ class LearningItem {
       html: json['html'] as String?,
       sourceFile: json['sourceFile'] as String?,
       sourcePosition: json['sourcePosition'] as int?,
+      title: json['title'] as String?,
     );
   }
 }

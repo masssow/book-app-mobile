@@ -7,6 +7,7 @@ import '../controllers/locale_controller.dart';
 import '../services/storage_service.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../utils/practice_title.dart';
 import '../utils/route_observer.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/home_card.dart';
@@ -14,6 +15,8 @@ import '../widgets/soft_motion.dart';
 import '../reader/reader_page.dart';
 import '../data/chapters.dart';
 import '../data/chapters_es.dart';
+import '../data/nafilas.dart';
+import '../data/nafilas_es.dart';
 import '../l10n/ui_strings_es.dart';
 import 'chapter_list_page.dart';
 import 'learning_page.dart';
@@ -30,11 +33,14 @@ class _HomePageState extends State<HomePage> with RouteAware {
   LastRead? _lastRead;
   int _readCount = 0;
   DateTime? _ramadanStart;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _loadProgress();
+    // La nuit affichée doit suivre la date si l'app est restée ouverte.
+    _lifecycle = AppLifecycleListener(onResume: _loadProgress);
   }
 
   @override
@@ -46,6 +52,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -188,6 +195,18 @@ class _HomePageState extends State<HomePage> with RouteAware {
   Widget _buildLearningCard(bool isSpanish) {
     final items = context.watch<LearningController>().items.values;
     final learned = items.where((item) => item.learned).length;
+    // Du plus récent au plus ancien ; plusieurs invocations peuvent venir du
+    // même titre, qu'on n'affiche qu'une fois.
+    final chapters = isSpanish ? chapterListEs : chapterList;
+    final lastTitles =
+        items
+            .toList()
+            .reversed
+            .map((item) => practiceTitle(item, chapters))
+            .nonNulls
+            .toSet()
+            .take(2)
+            .toList();
 
     return HomeCard(
       vertical: true,
@@ -201,8 +220,25 @@ class _HomePageState extends State<HomePage> with RouteAware {
                 'Vos invocations à apprendre',
               )
               : '$learned / ${items.length} ${tr(isSpanish, 'home_learned', 'apprises')}',
+      items: lastTitles,
       onTap: () => _open(const LearningPage()),
     );
+  }
+
+  /// Titre de la nafila du jour, avec le même calcul que les rappels : la nuit
+  /// n a lieu le soir du jour (début + n). Null hors du Ramadan réglé.
+  String? _nightOfToday(List<Map<String, String>> nights) {
+    final start = _ramadanStart;
+    if (start == null) return null;
+    final now = DateTime.now();
+    // En UTC : un changement d'heure ne décale pas le nombre de jours.
+    final index =
+        DateTime.utc(
+          now.year,
+          now.month,
+          now.day,
+        ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
+    return index >= 0 && index < nights.length ? nights[index]['night'] : null;
   }
 
   Widget _buildNafilasCard(bool isSpanish) {
@@ -211,18 +247,20 @@ class _HomePageState extends State<HomePage> with RouteAware {
     final isCurrent =
         start != null &&
         DateTime.now().isBefore(start.add(const Duration(days: 30)));
+    final tonight = _nightOfToday(isSpanish ? nafilaListEs : nafilaList);
 
     return HomeCard(
       icon: Icons.nightlight_round,
       title: tr(isSpanish, 'drawer_nafilas', 'Nafilas Ramadan'),
       subtitle:
-          isCurrent
+          tonight ??
+          (isCurrent
               ? '${tr(isSpanish, 'nafilas_start_set_prefix', 'Premier jour de Ramadan réglé au')} ${start.day}/${start.month}/${start.year}'
               : tr(
                 isSpanish,
                 'home_nafilas_hint',
                 'Une prière pour chaque nuit, avec un rappel le soir',
-              ),
+              )),
       onTap: () => _open(const NafilasListPage()),
     );
   }
